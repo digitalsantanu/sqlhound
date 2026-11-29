@@ -37,6 +37,12 @@ sqlhound scan -u "https://target/item?id=1" --output report.json
 sqlhound scan -u "https://target/item?id=1" --meta --meta-json meta.json
 ```
 
+Release wheel (v0.1.0, no clone):
+
+```bash
+pip install https://github.com/digitalsantanu/sqlhound/releases/download/v0.1.0/sqlhound-0.1.0-py3-none-any.whl
+```
+
 <p align="center"><img src="docs/meta-demo.png" width="680"
   alt="sqlhound meta mode running sqlhound, sqlmap and ghauri on DVWA"></p>
 
@@ -649,10 +655,9 @@ query parameter, including WAF adaptation.
 Exit codes: `0` no findings, `1` findings (scan) or open issues (retest), `2`
 usage/runtime error.
 
-Releasing: pushing a `v*` tag runs `.github/workflows/release.yml`, which builds
-the wheel and publishes through PyPI trusted publishing. That requires the
-trusted publisher to be configured on PyPI first; until then the workflow only
-runs the build job.
+Releasing: the v0.1.0 wheel and sdist are attached to the GitHub release. The
+PyPI workflow is manual (`workflow_dispatch`) until a trusted publisher is
+configured on PyPI; tag pushes no longer fail on a missing publisher.
 
 ---
 
