@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 26px 22px; background: #0b1220;
+    font-family: "Cascadia Code", Consolas, "SF Mono", monospace; }
+  .win { max-width: 840px; margin: 0 auto; border-radius: 14px; overflow: hidden;
+    background: #0f172a; border: 1px solid #24324a;
+    box-shadow: 0 24px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(148,163,184,.06) inset; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    background: #111c31; border-bottom: 1px solid #24324a; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .r { background: #f87171; } .y { background: #fbbf24; } .g { background: #34d399; }
+  .title { margin-left: 8px; color: #94a3b8; font-size: 12px; letter-spacing: .02em; }
+  pre { margin: 0; padding: 18px 20px 22px; font-size: 12.4px; line-height: 1.62;
+    color: #cbd5e1; white-space: pre-wrap; word-break: break-word; }
+  .cmd { color: #e2e8f0; font-weight: 700; }
+  .dim { color: #7c8aa0; }
+  .ok { color: #4ade80; }
+  .warn { color: #fbbf24; }
+  .meta { color: #fb923c; }
+  .tech { color: #22d3ee; }
+  .path { color: #a78bfa; }
+  .cursor { display: inline-block; width: 8px; height: 14px; background: #f97316;
+    vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style></head>
+<body>
+<div class="win">
+  <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="title">sqlhound — meta mode (DVWA / MySQL, authorized lab)</span></div>
+<pre><span class="dim">PS&gt;</span> <span class="cmd">sqlhound scan -u "http://127.0.0.1:8080/vulnerabilities/sqli/?id=1" \</span>
+<span class="cmd">    --session-load bench/dvwa-session.json --param id --meta --meta-json meta.json</span>
+
+<span class="dim">[i] loaded 2 cookie(s) from bench/dvwa-session.json</span>
+<span class="dim">[*] GET /vulnerabilities/sqli/?id=1 (1 points, 0 requests used)</span>
+testing GET id on <span class="path">http://127.0.0.1:8080/vulnerabilities/sqli/?id=1</span>
+  baseline: 200 4538B 34ms, stability 1.000
+  <span class="ok">error-based confirmed (mysql): 1'</span>
+
+<span class="ok">[+] 1 finding(s) confirmed:</span>
+    [error-based] GET ... (query:id, 0.94)
+      payload: 1'
+
+<span class="dim">[i] meta mode: sqlhound first, then sqlmap, ghauri (authorized targets only)</span>
+<span class="meta">[meta]</span> running sqlmap ...
+<span class="meta">[meta]</span> running ghauri ...
+<span class="meta">[meta]</span> sqlhound <span class="tech">1 technique(s)</span>     1.3s  error-based
+<span class="meta">[meta]</span> sqlmap   <span class="tech">4 technique(s)</span>     8.6s  boolean-blind, error-based, time-blind, union
+<span class="warn">       only sqlmap: GET id (union)</span>
+<span class="meta">[meta]</span> ghauri   <span class="tech">3 technique(s)</span>    11.4s  boolean-blind, error-based, time-blind
+<span class="meta">[meta]</span> merged <span class="ok">4 finding(s)</span>: 3 agreed, 0 sqlhound-only, 1 sqlmap-only, 0 ghauri-only
+<span class="dim">[i] meta report: meta.json</span>
+
+<span class="dim">PS&gt;</span> <span class="cursor"></span>
+</pre>
+</div>
+</body></html>

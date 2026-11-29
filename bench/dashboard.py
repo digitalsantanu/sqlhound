@@ -51,6 +51,10 @@ def main():
                           corpus.get("config", {}).get("delay"), corpus.get("precision", 0),
                           corpus.get("recall", 0)))
 
+    corpus_rows = [(row.get("path", ""), row.get("param", ""), row.get("kind", ""),
+                    "vulnerable" if row.get("vulnerable") else "safe",
+                    techniques(row.get("techniques")), row.get("requests"))
+                   for row in corpus.get("rows", [])]
     sqlmap_rows = [(row.get("path", ""), techniques(row.get("techniques")),
                     row.get("requests"), "%.1f" % row.get("seconds", 0))
                    for row in sqlmap.get("rows", [])]
@@ -149,6 +153,7 @@ code { font: 12px ui-monospace, Consolas, monospace; background: var(--soft); pa
         datetime.now().strftime("%Y-%m-%d %H:%M"),
         card_html,
         corpus_line,
+        table(["path", "parameter", "kind", "label", "techniques", "requests"], corpus_rows),
         table(["path", "techniques", "requests", "seconds"], sqlmap_rows),
         table(["target", "sqlhound default", "sqlhound --all-techniques", "sqlmap"], external_rows),
         table(["profile", "path", "textbook blocked", "techniques", "plan", "requests"], waf_rows),

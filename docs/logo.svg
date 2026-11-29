@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 132" role="img" aria-label="sqlhound">
+  <defs>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fb923c"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="db" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="120" height="120" rx="28" fill="url(#mark)"/>
+  <circle cx="62" cy="60" r="30" fill="none" stroke="url(#ring)" stroke-width="9"/>
+  <line x1="84" y1="84" x2="103" y2="103" stroke="url(#ring)" stroke-width="11" stroke-linecap="round"/>
+  <g stroke="url(#db)" stroke-width="4.5" fill="none" stroke-linecap="round">
+    <ellipse cx="62" cy="49" rx="16" ry="6"/>
+    <path d="M46 49v22c0 3.3 7.2 6 16 6s16-2.7 16-6V49"/>
+    <path d="M46 60c0 3.3 7.2 6 16 6s16-2.7 16-6"/>
+  </g>
+  <text x="150" y="72" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="54" font-weight="700" letter-spacing="-1.5" fill="#7c8798">sqlhound</text>
+  <text x="153" y="98" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="3.2" fill="#94a3b8">DETECTION-FIRST SQLI SCANNER</text>
+</svg>

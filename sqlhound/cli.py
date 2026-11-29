@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from typing import Dict, List, Optional
 from urllib.parse import urlsplit
 
@@ -152,6 +153,7 @@ def command_scan(args) -> int:
     _warn_if_public(targets)
 
     findings: List[Finding] = []
+    scans: List[tuple] = []
     for request in targets:
         points = filter_points(injection_points(request), args.level)
         if args.param:
@@ -161,11 +163,14 @@ def command_scan(args) -> int:
             print("[i] no injection points in %s" % request.summary())
             continue
         print("[*] %s (%d points, %d requests used)" % (request.summary(), len(points), client.requests_made))
+        started = time.time()
         try:
-            findings.extend(scanner.scan(request, points))
+            request_findings = scanner.scan(request, points)
         except BudgetExhausted as exc:
             print("[!] %s" % exc)
             break
+        findings.extend(request_findings)
+        scans.append((request, request_findings, time.time() - started))
 
     print("")
     if findings:
@@ -187,6 +192,20 @@ def command_scan(args) -> int:
     if args.markdown:
         print("[i] markdown report: %s" % report_output.write_markdown(report, args.markdown))
 
+    meta_runs: List[Dict] = []
+    if args.meta and scans:
+        from .meta import run_meta, write_meta
+        tools = [name.strip() for name in args.meta_tools.split(",") if name.strip()]
+        print("[i] meta mode: sqlhound first, then %s (authorized targets only)" % ", ".join(tools))
+        for request, request_findings, seconds in scans:
+            print("[meta] target %s" % request.summary())
+            meta_runs.append(run_meta(request, request_findings, seconds=seconds,
+                                      tools=tools, timeout=args.meta_timeout,
+                                      params=args.param,
+                                      cookies=dict(client.session.cookies)))
+        if args.meta_json:
+            print("[i] meta report: %s" % write_meta(meta_runs, args.meta_json))
+
     if args.chain and findings:
         tools = chain_available()
         if not tools.get(args.chain):
@@ -201,7 +220,9 @@ def command_scan(args) -> int:
                 if args.chain_run:
                     chain_run(command, timeout=args.chain_timeout)
 
-    return 1 if findings else 0
+    meta_detected = any(run.get("detected") for meta in meta_runs
+                        for run in meta.get("tools", {}).values())
+    return 1 if (findings or meta_detected) else 0
 
 
 def _serialize(request: HttpRequest) -> Dict:
@@ -335,6 +356,13 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--chain", choices=["sqlmap", "ghauri"])
     scan.add_argument("--chain-run", action="store_true")
     scan.add_argument("--chain-timeout", type=int, default=300)
+    scan.add_argument("--meta", action="store_true",
+                      help="also run sqlmap and ghauri, then merge findings (authorized targets only)")
+    scan.add_argument("--meta-tools", default="sqlmap,ghauri",
+                      help="comma separated external scanners (default sqlmap,ghauri)")
+    scan.add_argument("--meta-timeout", type=int, default=300,
+                      help="per-tool timeout in seconds (default 300)")
+    scan.add_argument("--meta-json", help="write the merged meta report to JSON")
     add_scan_options(scan)
     scan.set_defaults(func=command_scan)
 

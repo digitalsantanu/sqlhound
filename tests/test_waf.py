@@ -21,3 +21,14 @@ def test_classify_block_and_ok():
     assert classify(response(200, {}, "<html>" + "x" * 400 + "</html>"), 500) == "ok"
     assert is_blocked(response(429, {}, "slow down"), 500)
     assert classify(response(200, {}, "tiny"), 4000) == "blocked"
+
+
+def test_generic_page_text_is_not_a_challenge():
+    page = ("<html><body>Invalid request. Please check the form and try again."
+            + "x" * 200 + "</body></html>")
+    assert classify(response(200, {}, page), 500) == "ok"
+
+
+def test_short_sql_error_is_not_a_waf_block():
+    body = "You have an error in your SQL syntax; check the manual near '1''' at line 1"
+    assert classify(response(200, {}, body), 4538) == "ok"

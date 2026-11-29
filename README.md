@@ -1,22 +1,41 @@
-# sqlhound
+<p align="center">
+  <img src="docs/logo.svg" alt="sqlhound" width="470">
+</p>
 
-**SQL injection detection with statistical confirmation and WAF-adaptive payload search.**
+<p align="center">
+  <img alt="tests" src="https://img.shields.io/badge/tests-64%20passed-2ea44f">
+  <img alt="python" src="https://img.shields.io/badge/python-3.9%2B-3776ab">
+  <img alt="license" src="https://img.shields.io/badge/license-MIT-22c55e">
+  <img alt="meta mode" src="https://img.shields.io/badge/meta-sqlmap%20%2B%20ghauri-f97316">
+</p>
 
-`sqlhound` is a detection-first SQL injection scanner. It combines four detection
-techniques (error, boolean-blind, time-blind, UNION) with an explicit
-false-positive model and a live mutation search that adapts payloads to the WAF
-in front of the target. It reads URLs, raw HTTP requests, JSON bodies, cookies,
-headers, OpenAPI/Swagger specs, GraphQL schemas and crawled HTML forms.
+<p align="center"><b>Detection-first SQL injection scanner with statistical confirmation,
+WAF-adaptive payloads, and a meta mode that runs sqlmap and ghauri alongside it.</b></p>
 
-It is **not** an exploitation framework. It proves that a parameter is
-injectable and then hands the finding to sqlmap or ghauri if you want data
-extraction, shells or file access.
+`sqlhound` combines four detection techniques (error, boolean-blind, time-blind,
+UNION) with an explicit false-positive model and a live mutation search that
+adapts payloads to the WAF in front of the target. It reads URLs, raw HTTP
+requests, JSON bodies, cookies, headers, OpenAPI/Swagger specs, GraphQL schemas
+and crawled HTML forms.
 
-```
+Detection is its own engine, not a wrapper. `--meta` then runs sqlmap and
+ghauri on the same request and merges the findings, so one command gives you
+the fast confirmation and the mature scanners' extra techniques. Exploitation
+still belongs to sqlmap/ghauri: `--chain` builds their commands.
+
+```bash
 python -m pip install -e ".[dev]"
 python demo/demo.py                       # local vulnerable app, end to end
+
 sqlhound scan -u "https://target/item?id=1" --output report.json
+sqlhound scan -u "https://target/item?id=1" --meta --meta-json meta.json
 ```
+
+<p align="center"><img src="docs/meta-demo.png" width="680"
+  alt="sqlhound meta mode running sqlhound, sqlmap and ghauri on DVWA"></p>
+
+> Use this only on systems you own or have explicit written permission to test.
+> `--meta` executes third-party scanners, so the same authorization covers them.
 
 ---
 
@@ -42,6 +61,80 @@ the classic scanners.
 
 ---
 
+## Meta mode: sqlhound first, sqlmap and ghauri after
+
+`--meta` runs three scanners on one request and merges the result:
+
+1. **sqlhound** with its fast defaults: stop at the first confirmed technique,
+   usually a handful of requests.
+2. **sqlmap** at `--level=1 --risk=1 --technique=BEUST` with a 2 s time delay.
+3. **ghauri** at `--level=1 --technique=BEST` with the same delay.
+
+All three receive the same request, headers and session cookies. sqlhound's
+loaded cookie jar is merged into the raw request the external tools get, so an
+authenticated scan stays authenticated.
+
+```bash
+sqlhound scan -u "http://127.0.0.1:8080/vulnerabilities/sqli/?id=1" \
+  --session-load bench/dvwa-session.json --param id \
+  --meta --meta-json meta.json
+```
+
+Real run on DVWA/MySQL:
+
+| scanner | techniques | time |
+|---|---|---|
+| sqlhound | error-based | 1.3 s |
+| sqlmap | boolean, error, time, UNION | 8.6 s |
+| ghauri | boolean, error, time | 11.4 s |
+| **merged** | 4 findings: 3 agreed, 1 sqlmap-only | 21.3 s total |
+
+`meta.json`:
+
+```json
+{"runs": [{
+  "target": "...",
+  "tools": {
+    "sqlhound": {"detected": true, "techniques": ["error-based"]},
+    "sqlmap":   {"detected": true, "techniques": ["boolean-blind", "error-based", "time-blind", "union"]},
+    "ghauri":   {"detected": true, "techniques": ["boolean-blind", "error-based", "time-blind"]}
+  },
+  "merged": [{"place": "GET", "parameter": "id", "technique": "union",
+              "sources": ["sqlmap"]}],
+  "summary": {"agreed": 3, "sqlhound_only": 0, "sqlmap_only": 1, "ghauri_only": 0}
+}]}
+```
+
+Disagreement is the point: a finding only one scanner confirms is printed as
+`only sqlmap: GET id (union)`. Exit code is `1` if any of the three confirms
+something, `0` otherwise.
+
+Details that matter:
+
+- `--meta-tools sqlmap,ghauri` selects the external scanners. Missing binaries
+  are reported and skipped, never fatal.
+- `--meta-timeout` (default 300 s) applies per tool.
+- The external tools get conservative flags: no stacked queries, no extraction,
+  no data dumping.
+- `--all-techniques` makes sqlhound keep looking after its first confirmation;
+  without it the fast phase stays fast.
+- sqlhound remains MIT and original. Meta mode orchestrates binaries; it does
+  not import sqlmap/ghauri source. Upstream notes live in `upstream/`.
+
+```mermaid
+flowchart LR
+  A[URL / raw request / spec / crawl] --> B[injection points + level]
+  B --> C[sqlhound: error, boolean, time, UNION]
+  C --> D{WAF blocks probes?}
+  D -- yes --> E[mutation search]
+  D -- no --> F[statistical confirmation]
+  E --> F
+  F --> G[--meta: sqlmap + ghauri + merge]
+  F --> H[--chain: exploit with either tool]
+```
+
+---
+
 ## What is implemented (v0.1.0)
 
 - **Techniques**: error-based, boolean-blind, time-blind, UNION, each with a
@@ -60,19 +153,24 @@ the classic scanners.
 - **Reporting**: JSON, SARIF 2.1.0 (rule `CWE-89`), Markdown, and a retest
   comparison (new / fixed / still vulnerable).
 - **CLI**: `scan`, `discover`, `retest`, `mutators`.
+- **Meta mode**: `--meta` runs sqlhound, then sqlmap and ghauri, merges the
+  findings, prints disagreements and writes `--meta-json`.
+- **Authenticated scanning**: login flow with CSRF token refresh, cookie
+  save/load, and cookie propagation into meta-mode tools.
 - **Chaining**: `--chain sqlmap|ghauri` prints an equivalent exploitation
   command; `--chain-run` executes it when the tool is installed.
-- **55 tests** (`pytest -q`), no network access required.
+- **64 tests** (`pytest -q`), no network access required.
 - **Measured benchmark**: a 22-parameter labelled corpus (8 injectable, 14 safe
-  controls), head-to-head with sqlmap, and a real OWASP CRS run in Docker
-  (numbers and reproduction commands under *Benchmarks*).
+  controls), head-to-head with sqlmap and ghauri, and a real OWASP CRS run in
+  Docker (numbers and reproduction commands under *Benchmarks*).
 
 ### Not implemented
 
 - data extraction, DB dumps, file read/write, OS shell, privilege escalation
 - stacked queries, out-of-band (DNS/HTTP) exfiltration, second-order injection
-- authenticated scanning workflows, session recording, scope files
-- a ghauri head-to-head (only command construction is implemented)
+- JavaScript-challenge solving: such pages are classified as `challenge`, not bypassed
+- live validation against Cloudflare/Imperva (CRS is real; those two are emulated)
+- merged upstream PRs: proposals are in `upstream/`, no PR could be opened here
 
 ---
 
@@ -257,8 +355,11 @@ the WAF and the vulnerable apps are local; no external host was touched.
 `python bench/dashboard.py` renders every result file into
 `bench/dashboard.html` (the same numbers as the tables below).
 
-Environment: Windows 11, Python 3.14.5, sqlmap 1.9.x from `vendor/sqlmap`,
-Docker Desktop 29.6.1 (Linux containers).
+<p align="center"><img src="docs/dashboard.png" width="720"
+  alt="sqlhound benchmark dashboard: corpus counts, sqlmap and WAF tables"></p>
+
+Environment: Windows 11, Python 3.14.5, sqlmap 1.10.11.91 from
+`vendor/sqlmap`, Docker Desktop 29.6.1 (Linux containers).
 
 ### Labelled corpus
 
@@ -283,7 +384,7 @@ Run: `python bench/run.py --tag final` (starts the corpus app on :8801).
 Confirmed techniques: all four (error, boolean, time, UNION) on the numeric,
 JSON, cookie, header and dynamic parameters; error + time + UNION on the string
 context; error + UNION on LIKE; boolean + error + time on the GraphQL template
-point. The CI run at `--delay 0.1` makes the same 3,024 requests in 44.5 s.
+point. The CI run at `--delay 0.1` makes the same 3,024 requests in 45.6 s.
 
 The first full run (`bench/results-before.json`) scored recall 0.750 and
 precision 0.857. It exposed four gaps: a UNION marker reflected by an echo page
@@ -346,7 +447,7 @@ repository, MIT) with `--batch --level 1 --time-sec 2 --technique BEST`.
 
 | target | sqlhound | ghauri |
 |---|---|---|
-| lab `/p/int` (SQLite) | all four techniques, 48 req | not detected: ghauri has no SQLite backend, 33 s |
+| lab `/p/int` (SQLite) | all four techniques, 52 req | not detected: ghauri has no SQLite backend, 33 s |
 | DVWA (MySQL) | error (fast), error + time + UNION (all), 142 / 203 req | boolean + error + time, 12 s |
 
 That SQLite row is not a win: ghauri simply does not claim SQLite support, so
@@ -362,6 +463,28 @@ That scan exposed a real bug: timing templates only substituted the value, not
 the surrounding quote, so time-blind detection silently failed on any
 single-quoted context. Templates now carry `{q}` and the engine screens each
 context with every time pair before paying for the permutation trials.
+
+### Meta mode: three scanners, merged
+
+`--meta` was measured on the SQLite lab and on authenticated DVWA/MySQL. Each
+row is one run of `sqlhound scan --meta`; the external tools return their own
+technique names, normalised for merging.
+
+| target | sqlhound | sqlmap | ghauri | merged |
+|---|---|---|---|---|
+| lab `/p/int` (SQLite) | error, 0.8 s | boolean + error + time + UNION, 4.5 s | clean (no SQLite backend), 1.1 s | 4 findings: 1 agreed, 3 sqlmap-only |
+| DVWA `/vulnerabilities/sqli/` (MySQL) | error, 1.3 s | boolean + error + time + UNION, 8.6 s | boolean + error + time, 11.4 s | 4 findings: 3 agreed, 1 sqlmap-only (UNION) |
+
+The sqlhound phase is fast because it stops at the first confirmed technique;
+`--all-techniques` would keep testing and usually closes the sqlmap-only gap.
+The merged set is not a request total: sqlmap and ghauri run with their own
+budgets after sqlhound finishes. On the lab, ghauri contributes nothing because
+SQLite is not one of its backends; that is a capability difference, not a
+detection result.
+
+The same run is the check that meta mode really combines the tools: on DVWA,
+sqlhound alone reported error-based, sqlmap added UNION, ghauri agreed on
+boolean/error/time, and the merged output named the source of each finding.
 
 ### Real WAF: OWASP ModSecurity CRS
 
@@ -535,9 +658,12 @@ sqlhound scan -r request.txt --chain sqlmap
 ```
 
 `--chain-run` executes it when the binary is on `PATH`; otherwise it prints a
-clear message and continues. No sqlmap or ghauri code is vendored: sqlmap is
-GPLv2 (with commercial licensing options) and ghauri is MIT, so sqlhound stays
-original code under MIT.
+clear message and continues. `--chain` is the single-tool path for exploitation;
+`--meta` is the detection path: it runs all three scanners and merges what they
+confirm, without extracting data.
+
+No sqlmap or ghauri code is vendored: sqlmap is GPLv2 (with commercial licensing
+options) and ghauri is MIT, so sqlhound stays original code under MIT.
 
 ---
 
@@ -547,6 +673,7 @@ original code under MIT.
 sqlhound/
   cli.py                 command line entry points
   chain.py               sqlmap / ghauri command construction
+  meta.py                run sqlmap + ghauri, parse and merge findings
   core/request.py        URL, raw request, JSON, cookie, header, path, template points
   core/client.py         HTTP client, retries, rate limit, request budget
   core/session.py        login flows, CSRF token extraction, cookie save/load
@@ -563,8 +690,9 @@ demo/                    vulnerable app, WAF, demo runner
 bench/                   labelled corpus, sqlmap/ghauri head-to-head, WAF matrix,
                          CRS paranoia attribution, rule mining, CI gate
 bench/dashboard.py       renders bench/dashboard.html from the result files
+docs/                    logo, meta-mode screenshot, benchmark dashboard
 upstream/                ghauri SQLite proposal and sqlmap observations (no PRs)
-tests/                   55 unit tests
+tests/                   64 unit tests
 .github/workflows/       CI (tests + corpus gate) and tagged PyPI release
 ```
 
@@ -574,13 +702,14 @@ tests/                   55 unit tests
 
 ```
 pytest -q
-55 passed
+64 passed
 ```
 
 The suite covers request parsing and rendering (including duplicate parameters,
 JSON paths and both template modes), statistics (exact p-values, similarity),
-WAF classification, dialect literals and payload builders, mutation plans,
-report writers, discovery front-ends and the CLI. The demo is the integration
+WAF classification (including the DVWA false-positive regressions), dialect
+literals and payload builders, mutation plans, report writers, discovery
+front-ends, meta-mode parsing/merging and the CLI. The demo is the integration
 test: it starts a real server and runs the real engine against it.
 
 The benchmark scripts are integration tests too, and they need no network:

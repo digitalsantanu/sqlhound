@@ -9,6 +9,21 @@ from ..core.client import Response
 
 BLOCK_STATUS = {403, 406, 409, 418, 429, 501, 503}
 
+CHALLENGE_BODY = re.compile(
+    r"challenge-platform|cf-chl|checking your browser|just a moment|"
+    r"are you human|verify you are human|attention required|"
+    r"enable javascript and cookies|enter the characters|security check",
+    re.I,
+)
+
+DB_ERROR = re.compile(
+    r"you have an error in your sql syntax|unrecognized token|unclosed quotation mark|"
+    r"quoted string not properly terminated|sqlstate\[|pg_query\(|ora-\d{5}|"
+    r"microsoft ole db|odbc sql server|sqlite error|near \".*\": syntax error|"
+    r"warning:\s+mysql",
+    re.I,
+)
+
 BLOCK_BODY = re.compile(
     r"access denied|request blocked|blocked by|security policy|web application firewall|"
     r"not acceptable|attention required|cf-error|incapsula|sucuri|mod_security|modsecurity|"
@@ -123,11 +138,9 @@ def classify(response: Response, baseline_length: int = 0) -> str:
         return "blocked"
     if response.status >= 400 and BLOCK_BODY.search(body):
         return "blocked"
-    if response.status < 400 and BLOCK_BODY.search(body) and re.search(
-        r"captcha|challenge|checking your browser|are you human", body, re.I
-    ):
+    if response.status < 400 and CHALLENGE_BODY.search(body):
         return "challenge"
-    if baseline_length and response.status < 400:
+    if baseline_length and response.status < 400 and not DB_ERROR.search(body):
         if len(body) < baseline_length * 0.2 and len(body) < 1500:
             return "blocked"
     return "ok"
