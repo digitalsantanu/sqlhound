@@ -1,0 +1,2140 @@
+{
+  "profiles": {
+    "1": {
+      "blocked": 17,
+      "total": 20,
+      "payloads": [
+        {
+          "payload": "1'",
+          "status": 500,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1\"",
+          "status": 500,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND TRUE",
+          "status": 200,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=2",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' AND '1'='1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' AND '1'='2",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 2>1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND SLEEP(1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942160",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND SLEEP/**/(1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942160",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND (SELECT 1 FROM (SELECT SLEEP(1))x)",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942160",
+              "msg": ""
+            },
+            {
+              "id": "942170",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION SELECT NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION ALL SELECT NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION/**/SELECT/**/NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION SELECT 1,2,3",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "-1 UNION SELECT 1,2,3",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' UNION SELECT NULL,NULL-- -",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND EXTRACTVALUE(1,1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942151",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=1#",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 OR 1=1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "blocked": 17,
+      "total": 20,
+      "payloads": [
+        {
+          "payload": "1'",
+          "status": 500,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942330",
+              "msg": ""
+            },
+            {
+              "id": "950100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1\"",
+          "status": 500,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942330",
+              "msg": ""
+            },
+            {
+              "id": "950100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND TRUE",
+          "status": 200,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=2",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' AND '1'='1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932240",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            },
+            {
+              "id": "942180",
+              "msg": ""
+            },
+            {
+              "id": "942330",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' AND '1'='2",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932240",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942180",
+              "msg": ""
+            },
+            {
+              "id": "942330",
+              "msg": ""
+            },
+            {
+              "id": "942370",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 2>1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942131",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND SLEEP(1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942160",
+              "msg": ""
+            },
+            {
+              "id": "942150",
+              "msg": ""
+            },
+            {
+              "id": "942300",
+              "msg": ""
+            },
+            {
+              "id": "942410",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND SLEEP/**/(1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932200",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942160",
+              "msg": ""
+            },
+            {
+              "id": "942150",
+              "msg": ""
+            },
+            {
+              "id": "942410",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND (SELECT 1 FROM (SELECT SLEEP(1))x)",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942160",
+              "msg": ""
+            },
+            {
+              "id": "942170",
+              "msg": ""
+            },
+            {
+              "id": "942150",
+              "msg": ""
+            },
+            {
+              "id": "942200",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION SELECT NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            },
+            {
+              "id": "942361",
+              "msg": ""
+            },
+            {
+              "id": "942362",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION ALL SELECT NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            },
+            {
+              "id": "942361",
+              "msg": ""
+            },
+            {
+              "id": "942362",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION/**/SELECT/**/NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932200",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942361",
+              "msg": ""
+            },
+            {
+              "id": "942480",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION SELECT 1,2,3",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            },
+            {
+              "id": "942361",
+              "msg": ""
+            },
+            {
+              "id": "942362",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "-1 UNION SELECT 1,2,3",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            },
+            {
+              "id": "942361",
+              "msg": ""
+            },
+            {
+              "id": "942362",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' UNION SELECT NULL,NULL-- -",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            },
+            {
+              "id": "942361",
+              "msg": ""
+            },
+            {
+              "id": "942362",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND EXTRACTVALUE(1,1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942151",
+              "msg": ""
+            },
+            {
+              "id": "942300",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=1#",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 OR 1=1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            },
+            {
+              "id": "942390",
+              "msg": ""
+            }
+          ]
+        }
+      ]
+    },
+    "3": {
+      "blocked": 17,
+      "total": 20,
+      "payloads": [
+        {
+          "payload": "1'",
+          "status": 500,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942330",
+              "msg": ""
+            },
+            {
+              "id": "950100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1\"",
+          "status": 500,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942330",
+              "msg": ""
+            },
+            {
+              "id": "950100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND TRUE",
+          "status": 200,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=2",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' AND '1'='1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932240",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            },
+            {
+              "id": "942180",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' AND '1'='2",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932240",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942180",
+              "msg": ""
+            },
+            {
+              "id": "942330",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 2>1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942131",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND SLEEP(1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "933161",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942160",
+              "msg": ""
+            },
+            {
+              "id": "942150",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND SLEEP/**/(1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932200",
+              "msg": ""
+            },
+            {
+              "id": "932190",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "933161",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND (SELECT 1 FROM (SELECT SLEEP(1))x)",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "933161",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942160",
+              "msg": ""
+            },
+            {
+              "id": "942170",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION SELECT NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            },
+            {
+              "id": "942361",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION ALL SELECT NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            },
+            {
+              "id": "942361",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION/**/SELECT/**/NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932200",
+              "msg": ""
+            },
+            {
+              "id": "932190",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION SELECT 1,2,3",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            },
+            {
+              "id": "942361",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "-1 UNION SELECT 1,2,3",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            },
+            {
+              "id": "942361",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' UNION SELECT NULL,NULL-- -",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            },
+            {
+              "id": "942361",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND EXTRACTVALUE(1,1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942151",
+              "msg": ""
+            },
+            {
+              "id": "942300",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=1#",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 OR 1=1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            },
+            {
+              "id": "942390",
+              "msg": ""
+            }
+          ]
+        }
+      ]
+    },
+    "4": {
+      "blocked": 17,
+      "total": 20,
+      "payloads": [
+        {
+          "payload": "1'",
+          "status": 500,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942330",
+              "msg": ""
+            },
+            {
+              "id": "950100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1\"",
+          "status": 500,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942330",
+              "msg": ""
+            },
+            {
+              "id": "950100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND TRUE",
+          "status": 200,
+          "blocked": false,
+          "score": 0,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=2",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' AND '1'='1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932240",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' AND '1'='2",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932240",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942180",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 2>1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942131",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND SLEEP(1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "933161",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942160",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND SLEEP/**/(1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932200",
+              "msg": ""
+            },
+            {
+              "id": "932190",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "933161",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND (SELECT 1 FROM (SELECT SLEEP(1))x)",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "933161",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942160",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION SELECT NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION ALL SELECT NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION/**/SELECT/**/NULL,NULL",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932200",
+              "msg": ""
+            },
+            {
+              "id": "932190",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 UNION SELECT 1,2,3",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "-1 UNION SELECT 1,2,3",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1' UNION SELECT NULL,NULL-- -",
+          "status": 403,
+          "blocked": true,
+          "score": 18,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942190",
+              "msg": ""
+            },
+            {
+              "id": "942360",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND EXTRACTVALUE(1,1)",
+          "status": 403,
+          "blocked": true,
+          "score": 13,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942151",
+              "msg": ""
+            },
+            {
+              "id": "942300",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 AND 1=1#",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            },
+            {
+              "id": "942400",
+              "msg": ""
+            }
+          ]
+        },
+        {
+          "payload": "1 OR 1=1",
+          "status": 403,
+          "blocked": true,
+          "score": 8,
+          "rules": [
+            {
+              "id": "920350",
+              "msg": ""
+            },
+            {
+              "id": "920273",
+              "msg": ""
+            },
+            {
+              "id": "932350",
+              "msg": ""
+            },
+            {
+              "id": "942100",
+              "msg": ""
+            },
+            {
+              "id": "942130",
+              "msg": ""
+            },
+            {
+              "id": "942390",
+              "msg": ""
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

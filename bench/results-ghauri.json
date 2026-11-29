@@ -1,0 +1,30 @@
+{
+  "rows": [
+    {
+      "target": "lab /p/int (SQLite)",
+      "ghauri": {
+        "detected": false,
+        "techniques": [],
+        "timed_out": false,
+        "seconds": 33.3,
+        "log": "bench\\ghauri-logs\\127_0_0_1_8801_p_int_id_1.txt",
+        "tail": "E or HAVING clause'\n[14:26:36] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'\n[14:26:36] [WARNING] GET parameter 'id' does not seem to be injectable\n[14:26:36] [CRITICAL] all tested parameters do not appear to be injectable.\n\n[*] ending @ 14:26:36 /2026-11-29/\n\n"
+      }
+    },
+    {
+      "target": "DVWA /vulnerabilities/sqli/ (MySQL)",
+      "ghauri": {
+        "detected": true,
+        "techniques": [
+          "boolean-based blind",
+          "error-based",
+          "time-based blind"
+        ],
+        "timed_out": false,
+        "seconds": 11.6,
+        "log": "bench\\ghauri-logs\\127_0_0_1_8080_vulnerabilities_sqli_id_1_Submit_Submit.txt",
+        "tail": "'XOR(if(now()=sysdate(),SLEEP(8),0))XOR'Z&Submit=Submit\n---\n[14:26:47] [INFO] testing MySQL\n[14:26:47] [INFO] confirming MySQL\n[14:26:47] [INFO] the back-end DBMS is MySQL\n\n[14:26:47] [INFO] fetched data logged to text files under 'C:\\Users\\HP\\.ghauri\\127.0.0.1'\n\n[*] ending @ 14:26:47 /2026-11-29/\n\n"
+      }
+    }
+  ]
+}

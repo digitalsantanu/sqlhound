@@ -15,8 +15,8 @@
       "plans": [
         "identity"
       ],
-      "requests": 48,
-      "seconds": 8.5
+      "requests": 52,
+      "seconds": 10.6
     },
     {
       "profile": "direct",
@@ -26,13 +26,14 @@
       "detected": true,
       "techniques": [
         "error-based",
+        "time-blind",
         "union"
       ],
       "plans": [
         "identity"
       ],
-      "requests": 53,
-      "seconds": 0.7
+      "requests": 65,
+      "seconds": 12.5
     },
     {
       "profile": "direct",
@@ -49,8 +50,8 @@
       "plans": [
         "identity"
       ],
-      "requests": 48,
-      "seconds": 8.6
+      "requests": 52,
+      "seconds": 12.7
     },
     {
       "profile": "direct",
@@ -67,8 +68,8 @@
       "plans": [
         "identity"
       ],
-      "requests": 48,
-      "seconds": 8.6
+      "requests": 52,
+      "seconds": 13.3
     },
     {
       "profile": "crs",
@@ -83,7 +84,7 @@
       "plans": [
         "bools"
       ],
-      "requests": 193,
+      "requests": 189,
       "seconds": 2.8
     },
     {
@@ -98,8 +99,8 @@
       "plans": [
         "bools"
       ],
-      "requests": 89,
-      "seconds": 1.1
+      "requests": 85,
+      "seconds": 1.5
     },
     {
       "profile": "crs",
@@ -114,7 +115,7 @@
       "plans": [
         "bools"
       ],
-      "requests": 81,
+      "requests": 77,
       "seconds": 1.2
     },
     {
@@ -130,8 +131,8 @@
       "plans": [
         "bools"
       ],
-      "requests": 81,
-      "seconds": 1.2
+      "requests": 77,
+      "seconds": 1.1
     },
     {
       "profile": "cloudflare-emul",
@@ -147,8 +148,8 @@
       "plans": [
         "ws + fncomment"
       ],
-      "requests": 189,
-      "seconds": 10.4
+      "requests": 193,
+      "seconds": 11.6
     },
     {
       "profile": "cloudflare-emul",
@@ -162,8 +163,8 @@
       "plans": [
         "ws + fncomment"
       ],
-      "requests": 89,
-      "seconds": 1.1
+      "requests": 85,
+      "seconds": 1.3
     },
     {
       "profile": "cloudflare-emul",
@@ -179,8 +180,8 @@
       "plans": [
         "ws + fncomment"
       ],
-      "requests": 85,
-      "seconds": 9.0
+      "requests": 89,
+      "seconds": 10.5
     },
     {
       "profile": "cloudflare-emul",
@@ -196,8 +197,8 @@
       "plans": [
         "ws + fncomment"
       ],
-      "requests": 85,
-      "seconds": 9.2
+      "requests": 89,
+      "seconds": 10.4
     },
     {
       "profile": "imperva-emul",
@@ -213,8 +214,8 @@
       "plans": [
         "ws + fncomment"
       ],
-      "requests": 189,
-      "seconds": 10.4
+      "requests": 193,
+      "seconds": 11.8
     },
     {
       "profile": "imperva-emul",
@@ -228,7 +229,7 @@
       "plans": [
         "ws + fncomment"
       ],
-      "requests": 89,
+      "requests": 85,
       "seconds": 1.2
     },
     {
@@ -245,8 +246,8 @@
       "plans": [
         "ws + fncomment"
       ],
-      "requests": 85,
-      "seconds": 9.0
+      "requests": 89,
+      "seconds": 10.5
     },
     {
       "profile": "imperva-emul",
@@ -262,8 +263,8 @@
       "plans": [
         "ws + fncomment"
       ],
-      "requests": 85,
-      "seconds": 9.1
+      "requests": 89,
+      "seconds": 10.4
     }
   ]
 }

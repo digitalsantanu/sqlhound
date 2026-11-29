@@ -1,7 +1,8 @@
 import json
 
 from sqlhound.core.request import (
-    SENTINEL, HttpRequest, injection_points, parse_raw_request, render, request_from_url,
+    SENTINEL, HttpRequest, filter_points, injection_points, parse_raw_request, render,
+    request_from_url,
 )
 
 
@@ -81,3 +82,12 @@ def test_custom_x_headers_are_points_but_hop_headers_are_not():
     assert "X-Requested-With" not in names
     assert "X-Csrf-Token" not in names
     assert "Accept" not in names
+
+def test_level_filters_cookie_and_header_points():
+    request = HttpRequest("GET", "http://h/p?a=1", {"Cookie": "sid=1", "X-Item": "1"})
+    baseline = injection_points(request)
+    assert any(point.kind == "cookie" for point in baseline)
+    assert any(point.kind == "header" for point in baseline)
+    assert all(point.kind not in ("cookie", "header")
+               for point in filter_points(baseline, 1))
+    assert len(filter_points(baseline, 2)) == len(baseline)

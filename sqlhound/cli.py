@@ -11,7 +11,8 @@ from urllib.parse import urlsplit
 from . import __version__
 from .chain import available as chain_available, build_command, run as chain_run
 from .core.client import BudgetExhausted, Client
-from .core.request import HttpRequest, injection_points, parse_raw_request, request_from_url
+from .core.request import HttpRequest, filter_points, injection_points, parse_raw_request, request_from_url
+from .core.session import LoginFlow, load_cookies, login, save_cookies
 from .detect.engine import Scanner
 from .detect.models import Finding
 from .discovery import crawl as crawl_module
@@ -50,6 +51,35 @@ def _build_client(args) -> Client:
         insecure=getattr(args, "insecure", False),
         proxy=getattr(args, "proxy", None),
     )
+
+
+def _parse_pairs(values: List[str]) -> Dict[str, str]:
+    pairs: Dict[str, str] = {}
+    for value in values or []:
+        name, sep, content = value.partition("=")
+        if not sep:
+            raise SystemExit("bad --login-data (expected name=value): %s" % value)
+        pairs[name.strip()] = content
+    return pairs
+
+
+def _apply_session(args, client: Client) -> None:
+    if getattr(args, "session_load", None):
+        count = load_cookies(client, args.session_load)
+        print("[i] loaded %d cookie(s) from %s" % (count, args.session_load))
+    if getattr(args, "login_url", None):
+        flow = LoginFlow(
+            args.login_url,
+            _parse_pairs(args.login_data),
+            token_field=args.login_token_field,
+            token_regex=args.login_token_regex,
+        )
+        response = login(client, flow)
+        print("[i] login %s -> %d %s (%d cookies)" % (
+            flow.url, response.status_code, response.url, len(client.session.cookies)))
+    if getattr(args, "session_save", None):
+        count = save_cookies(client, args.session_save)
+        print("[i] saved %d cookie(s) to %s" % (count, args.session_save))
 
 
 def _build_scanner(args, client: Client) -> Scanner:
@@ -111,6 +141,7 @@ def _warn_if_public(requests: List[HttpRequest]) -> None:
 def command_scan(args) -> int:
     print(BANNER)
     client = _build_client(args)
+    _apply_session(args, client)
     scanner = _build_scanner(args, client)
 
     if args.targets:
@@ -122,7 +153,7 @@ def command_scan(args) -> int:
 
     findings: List[Finding] = []
     for request in targets:
-        points = injection_points(request)
+        points = filter_points(injection_points(request), args.level)
         if args.param:
             wanted = set(args.param)
             points = [point for point in points if point.name in wanted]
@@ -226,7 +257,9 @@ def command_discover(args) -> int:
         scanner = _build_scanner(args, client)
         findings: List[Finding] = []
         for request in requests:
-            findings.extend(scanner.scan(request))
+            # discovery enumerated these points explicitly (including header and
+            # cookie parameters), so level filtering must not drop them here
+            findings.extend(scanner.scan(request, injection_points(request)))
         for finding in findings:
             print(finding.line())
         return 1 if findings else 0
@@ -292,6 +325,13 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--output", help="write JSON report")
     scan.add_argument("--sarif", help="write SARIF 2.1.0 report")
     scan.add_argument("--markdown", help="write Markdown report")
+    scan.add_argument("--login-url", help="login form URL; GET it for a CSRF token, then POST")
+    scan.add_argument("--login-data", action="append", default=[], metavar="NAME=VALUE",
+                      help="credential field (repeatable)")
+    scan.add_argument("--login-token-field", default="user_token")
+    scan.add_argument("--login-token-regex", help="explicit regex with one capture group")
+    scan.add_argument("--session-load", help="JSON cookie file to restore")
+    scan.add_argument("--session-save", help="write cookies to this JSON file after login")
     scan.add_argument("--chain", choices=["sqlmap", "ghauri"])
     scan.add_argument("--chain-run", action="store_true")
     scan.add_argument("--chain-timeout", type=int, default=300)

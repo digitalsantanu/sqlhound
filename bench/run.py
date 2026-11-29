@@ -58,7 +58,7 @@ def main():
         request = build_request(args.base, label)
         before = client.requests_made
         clock = time.time()
-        scanner = Scanner(client, techniques=args.techniques, waf_mode="off",
+        scanner = Scanner(client, techniques=args.techniques, waf_mode="off", level=2,
                           stop_on_first=False, baseline_samples=args.baseline_samples,
                           delay=args.delay)
         findings = scanner.scan(request)

@@ -234,6 +234,16 @@ def injection_points(request: HttpRequest) -> List[InjectionPoint]:
     return points
 
 
+HEADER_KINDS = ("cookie", "header")
+
+
+def filter_points(points: Sequence[InjectionPoint], level: int = 1) -> List[InjectionPoint]:
+    """sqlmap-style levels: cookies and headers are tested from level 2 up."""
+    if level >= 2:
+        return list(points)
+    return [point for point in points if point.kind not in HEADER_KINDS]
+
+
 def _encode_pairs(pairs: Sequence[Tuple[str, str]]) -> str:
     return "&".join("%s=%s" % (quote(name, safe=""), quote(value, safe="")) for name, value in pairs)
 

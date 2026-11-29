@@ -1,6 +1,6 @@
 {
   "tool": "sqlmap",
-  "version": "1.10.11.91#dev\n\nPress Enter to continue...\n[14:00:47] [ERROR] exit",
+  "version": "1.10.11.91#dev\n\nPress Enter to continue...\n[14:38:30] [ERROR] exit",
   "config": {
     "level": 1,
     "risk": 1,
@@ -27,7 +27,7 @@
         "time-based blind"
       ],
       "requests": 62,
-      "seconds": 5.7,
+      "seconds": 12.9,
       "timed_out": false
     },
     {
@@ -41,7 +41,7 @@
         "time-based blind"
       ],
       "requests": 61,
-      "seconds": 5.9,
+      "seconds": 5.1,
       "timed_out": false
     },
     {
@@ -52,7 +52,7 @@
         "UNION query"
       ],
       "requests": 115,
-      "seconds": 3.7,
+      "seconds": 3.5,
       "timed_out": false
     },
     {
@@ -63,7 +63,7 @@
         "UNION query"
       ],
       "requests": 125,
-      "seconds": 3.5,
+      "seconds": 3.7,
       "timed_out": false
     },
     {
@@ -90,7 +90,7 @@
       "detected": false,
       "techniques": [],
       "requests": 98,
-      "seconds": 3.1,
+      "seconds": 3.4,
       "timed_out": false
     },
     {
@@ -99,7 +99,7 @@
       "detected": false,
       "techniques": [],
       "requests": 108,
-      "seconds": 3.2,
+      "seconds": 3.4,
       "timed_out": false
     },
     {
@@ -108,7 +108,7 @@
       "detected": false,
       "techniques": [],
       "requests": 96,
-      "seconds": 3.3,
+      "seconds": 3.2,
       "timed_out": false
     }
   ]

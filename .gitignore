@@ -30,3 +30,8 @@ bench/results-str*.json
 bench/results-like.json
 bench/results-dyn*.json
 demo/demo-report.sarif
+bench/build.log
+bench/dvwa-auth.json
+bench/dvwa-session.json
+bench/ghauri-one.txt
+bench/sqlmap-one.txt

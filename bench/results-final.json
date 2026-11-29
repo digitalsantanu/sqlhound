@@ -13,8 +13,8 @@
   "precision": 1.0,
   "recall": 1.0,
   "f1": 1.0,
-  "requests": 2760,
-  "seconds": 73.8,
+  "requests": 3024,
+  "seconds": 112.6,
   "rows": [
     {
       "path": "/p/int",
@@ -28,8 +28,8 @@
         "time-blind",
         "union"
       ],
-      "requests": 185,
-      "seconds": 9.5
+      "requests": 205,
+      "seconds": 12.24
     },
     {
       "path": "/p/int",
@@ -38,8 +38,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 185,
-      "seconds": 9.5
+      "requests": 205,
+      "seconds": 12.24
     },
     {
       "path": "/p/str",
@@ -49,10 +49,11 @@
       "detected": true,
       "techniques": [
         "error-based",
+        "time-blind",
         "union"
       ],
-      "requests": 53,
-      "seconds": 0.35
+      "requests": 65,
+      "seconds": 10.53
     },
     {
       "path": "/p/like",
@@ -65,7 +66,7 @@
         "union"
       ],
       "requests": 53,
-      "seconds": 0.29
+      "seconds": 0.62
     },
     {
       "path": "/p/dynamic",
@@ -79,8 +80,8 @@
         "time-blind",
         "union"
       ],
-      "requests": 48,
-      "seconds": 8.33
+      "requests": 56,
+      "seconds": 12.45
     },
     {
       "path": "/p/cookie",
@@ -94,8 +95,8 @@
         "time-blind",
         "union"
       ],
-      "requests": 322,
-      "seconds": 10.86
+      "requests": 354,
+      "seconds": 12.65
     },
     {
       "path": "/p/cookie",
@@ -104,8 +105,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 322,
-      "seconds": 10.86
+      "requests": 354,
+      "seconds": 12.65
     },
     {
       "path": "/p/header",
@@ -119,8 +120,8 @@
         "time-blind",
         "union"
       ],
-      "requests": 185,
-      "seconds": 9.44
+      "requests": 205,
+      "seconds": 14.18
     },
     {
       "path": "/p/json",
@@ -134,8 +135,8 @@
         "time-blind",
         "union"
       ],
-      "requests": 48,
-      "seconds": 8.35
+      "requests": 56,
+      "seconds": 12.17
     },
     {
       "path": "/p/graphql",
@@ -144,8 +145,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 222,
-      "seconds": 9.67
+      "requests": 242,
+      "seconds": 14.09
     },
     {
       "path": "/p/graphql",
@@ -158,8 +159,8 @@
         "error-based",
         "time-blind"
       ],
-      "requests": 222,
-      "seconds": 9.67
+      "requests": 242,
+      "seconds": 14.09
     },
     {
       "path": "/n/int",
@@ -168,8 +169,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 137,
-      "seconds": 0.87
+      "requests": 149,
+      "seconds": 1.75
     },
     {
       "path": "/n/like",
@@ -178,8 +179,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 137,
-      "seconds": 1.06
+      "requests": 149,
+      "seconds": 1.83
     },
     {
       "path": "/n/echo",
@@ -188,8 +189,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 137,
-      "seconds": 1.29
+      "requests": 149,
+      "seconds": 1.61
     },
     {
       "path": "/n/error",
@@ -198,8 +199,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 137,
-      "seconds": 1.05
+      "requests": 149,
+      "seconds": 1.98
     },
     {
       "path": "/n/dynamic",
@@ -208,8 +209,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 137,
-      "seconds": 1.26
+      "requests": 149,
+      "seconds": 1.5
     },
     {
       "path": "/n/noisy",
@@ -218,8 +219,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 137,
-      "seconds": 1.03
+      "requests": 149,
+      "seconds": 1.79
     },
     {
       "path": "/n/slow",
@@ -228,8 +229,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 137,
-      "seconds": 4.46
+      "requests": 149,
+      "seconds": 5.35
     },
     {
       "path": "/n/404",
@@ -238,8 +239,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 274,
-      "seconds": 2.36
+      "requests": 298,
+      "seconds": 3.34
     },
     {
       "path": "/n/json",
@@ -248,8 +249,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 137,
-      "seconds": 1.05
+      "requests": 149,
+      "seconds": 1.31
     },
     {
       "path": "/n/graphql",
@@ -258,8 +259,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 274,
-      "seconds": 2.56
+      "requests": 298,
+      "seconds": 3.2
     },
     {
       "path": "/n/graphql",
@@ -268,8 +269,8 @@
       "vulnerable": false,
       "detected": false,
       "techniques": [],
-      "requests": 274,
-      "seconds": 2.56
+      "requests": 298,
+      "seconds": 3.2
     }
   ]
 }

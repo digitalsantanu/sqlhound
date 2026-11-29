@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sqlhound benchmarks</title>
+<style>
+:root { color-scheme: light dark; --line: #d7dbe0; --muted: #5b6472; --bg: #ffffff; --fg: #16181c; --soft: #f4f6f8; }
+@media (prefers-color-scheme: dark) {
+  :root { --line: #333a44; --muted: #9aa4b2; --bg: #14171b; --fg: #e8eaed; --soft: #1c2127; }
+}
+body { margin: 0 auto; max-width: 1080px; padding: 28px 20px 60px; background: var(--bg);
+  color: var(--fg); font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+p { margin: 6px 0; color: var(--muted); }
+.cards { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
+.card { background: var(--soft); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 18px; min-width: 110px; }
+.card b { display: block; font-size: 24px; }
+.card span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 4px; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: var(--soft); font-weight: 600; }
+code { font: 12px ui-monospace, Consolas, monospace; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+.foot { margin-top: 34px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+</style></head><body>
+<h1>sqlhound benchmark dashboard</h1>
+<p>Generated 2026-11-29 14:49 from <code>bench/results-*.json</code>. Every number comes from a local run; nothing is estimated.</p>
+<div class="cards"><div class='card'><b>8</b><span>true positives</span></div><div class='card'><b>0</b><span>false positives</span></div><div class='card'><b>0</b><span>false negatives</span></div><div class='card'><b>14</b><span>true negatives</span></div></div>
+<p>3024 requests, 112.6 s at delay 1.0; precision 1.000, recall 1.000.</p>
+
+<h2>Labelled corpus (SQLite, 22 parameters)</h2>
+<table class=''><thead><tr><th>path</th><th>techniques</th><th>requests</th><th>seconds</th></tr></thead><tbody><tr><td>/p/int?id=1&Submit=Submit</td><td>UNION query, boolean-based blind, error-based, time-based blind</td><td>62</td><td>12.9</td></tr><tr><td>/p/str?name=phone</td><td>UNION query, boolean-based blind, error-based, time-based blind</td><td>61</td><td>5.1</td></tr><tr><td>/p/like?q=ph</td><td>UNION query</td><td>115</td><td>3.5</td></tr><tr><td>/p/dynamic?id=1</td><td>UNION query</td><td>125</td><td>3.7</td></tr><tr><td>/n/int?id=1</td><td>none</td><td>98</td><td>3.2</td></tr><tr><td>/n/echo?q=x</td><td>none</td><td>96</td><td>3.5</td></tr><tr><td>/n/error?id=1</td><td>none</td><td>98</td><td>3.4</td></tr><tr><td>/n/noisy?page=1</td><td>none</td><td>108</td><td>3.4</td></tr><tr><td>/n/like?q=ph</td><td>none</td><td>96</td><td>3.2</td></tr></tbody></table>
+
+<h2>Head-to-head with sqlmap</h2>
+<p>sqlmap 1.10 on nine endpoints at <code>--level=1 --risk=1</code>. Request counts are the meaningful cost metric on loopback.</p>
+<table class=''><thead><tr><th>target</th><th>sqlhound default</th><th>sqlhound --all-techniques</th><th>sqlmap</th></tr></thead><tbody><tr><td>DVWA /vulnerabilities/sqli/</td><td>error-based (142 req, 6 s)</td><td>error-based, time-blind, union (203 req, 23 s)</td><td>UNION query, boolean-based blind, error-based, time-based blind (None req, 9 s)</td></tr><tr><td>Juice Shop /rest/products/search</td><td>error-based (9 req, 0 s)</td><td>error-based (85 req, 2 s)</td><td>none (None req, 6 s)</td></tr></tbody></table>
+
+<h2>DVWA / Juice Shop</h2>
+<table class=''><thead><tr><th>profile</th><th>path</th><th>textbook blocked</th><th>techniques</th><th>plan</th><th>requests</th></tr></thead><tbody><tr><td>direct</td><td>/p/int?id=1</td><td>0/4</td><td>boolean-blind, error-based, time-blind, union</td><td>identity</td><td>52</td></tr><tr><td>direct</td><td>/p/str?name=phone</td><td>0/4</td><td>error-based, time-blind, union</td><td>identity</td><td>65</td></tr><tr><td>direct</td><td>/p/dynamic?id=1</td><td>0/4</td><td>boolean-blind, error-based, time-blind, union</td><td>identity</td><td>52</td></tr><tr><td>direct</td><td>/p/json</td><td>0/4</td><td>boolean-blind, error-based, time-blind, union</td><td>identity</td><td>52</td></tr><tr><td>crs</td><td>/p/int?id=1</td><td>3/4</td><td>boolean-blind, error-based</td><td>bools</td><td>189</td></tr><tr><td>crs</td><td>/p/str?name=phone</td><td>3/4</td><td>error-based</td><td>bools</td><td>85</td></tr><tr><td>crs</td><td>/p/dynamic?id=1</td><td>3/4</td><td>boolean-blind, error-based</td><td>bools</td><td>77</td></tr><tr><td>crs</td><td>/p/json</td><td>3/4</td><td>boolean-blind, error-based</td><td>bools</td><td>77</td></tr><tr><td>cloudflare-emul</td><td>/p/int?id=1</td><td>3/4</td><td>boolean-blind, error-based, time-blind</td><td>ws + fncomment</td><td>193</td></tr><tr><td>cloudflare-emul</td><td>/p/str?name=phone</td><td>3/4</td><td>error-based</td><td>ws + fncomment</td><td>85</td></tr><tr><td>cloudflare-emul</td><td>/p/dynamic?id=1</td><td>3/4</td><td>boolean-blind, error-based, time-blind</td><td>ws + fncomment</td><td>89</td></tr><tr><td>cloudflare-emul</td><td>/p/json</td><td>3/4</td><td>boolean-blind, error-based, time-blind</td><td>ws + fncomment</td><td>89</td></tr><tr><td>imperva-emul</td><td>/p/int?id=1</td><td>3/4</td><td>boolean-blind, error-based, time-blind</td><td>ws + fncomment</td><td>193</td></tr><tr><td>imperva-emul</td><td>/p/str?name=phone</td><td>3/4</td><td>error-based</td><td>ws + fncomment</td><td>85</td></tr><tr><td>imperva-emul</td><td>/p/dynamic?id=1</td><td>3/4</td><td>boolean-blind, error-based, time-blind</td><td>ws + fncomment</td><td>89</td></tr><tr><td>imperva-emul</td><td>/p/json</td><td>3/4</td><td>boolean-blind, error-based, time-blind</td><td>ws + fncomment</td><td>89</td></tr></tbody></table>
+
+<h2>WAF matrix (real CRS + emulations)</h2>
+<p>CRS is the real OWASP ModSecurity rule set; Cloudflare and Imperva rows are regex emulations, not the vendors' engines.</p>
+<table class=''><thead><tr><th>paranoia</th><th>blocked</th><th>payloads still passing</th></tr></thead><tbody><tr><td>1</td><td>17/20</td><td>1', 1", 1 AND TRUE</td></tr><tr><td>2</td><td>17/20</td><td>1', 1", 1 AND TRUE</td></tr><tr><td>3</td><td>17/20</td><td>1', 1", 1 AND TRUE</td></tr><tr><td>4</td><td>17/20</td><td>1', 1", 1 AND TRUE</td></tr></tbody></table>
+
+<h2>CRS paranoia attribution (20 payloads)</h2>
+53
+
+<h2>Rule-level mutation analysis</h2>
+<p>15 regex rules parsed, 18 <code>@detectSQLi</code>/unparsed; identity matches <table class=''><thead><tr><th>plan</th><th>regex rules matched</th><th>identity rules evaded</th></tr></thead><tbody><tr><td>identity</td><td>18</td><td>-</td></tr><tr><td>ws</td><td>15</td><td>942190, 942300, 942360, 942362, 942390</td></tr><tr><td>tab</td><td>18</td><td>-</td></tr><tr><td>case</td><td>18</td><td>-</td></tr><tr><td>like</td><td>18</td><td>-</td></tr><tr><td>ge</td><td>21</td><td>-</td></tr><tr><td>bools</td><td>17</td><td>942390</td></tr><tr><td>paren</td><td>18</td><td>942390</td></tr><tr><td>concat</td><td>18</td><td>-</td></tr><tr><td>hash</td><td>18</td><td>-</td></tr><tr><td>block</td><td>18</td><td>-</td></tr><tr><td>fncomment</td><td>18</td><td>942160, 942300</td></tr><tr><td>hex</td><td>18</td><td>-</td></tr><tr><td>inline</td><td>18</td><td>-</td></tr><tr><td>ws + fncomment</td><td>14</td><td>942160, 942190, 942300, 942360, 942362, 942390</td></tr><tr><td>bools + case</td><td>17</td><td>942390</td></tr><tr><td>ws + bools</td><td>15</td><td>942190, 942300, 942360, 942362, 942390</td></tr></tbody></table>. Matched counts are raw-regex matches, not blocks.</p>
+<table class=''><thead><tr><th>target</th><th>detected</th><th>techniques</th><th>seconds</th></tr></thead><tbody><tr><td>lab /p/int (SQLite)</td><td>False</td><td>none</td><td>33</td></tr><tr><td>DVWA /vulnerabilities/sqli/ (MySQL)</td><td>True</td><td>boolean-based blind, error-based, time-based blind</td><td>12</td></tr></tbody></table>
+
+<h2>ghauri</h2>
+%s
+
+<div class="foot">Honest scope: local lab, synthetic corpus, one run per profile unless a matrix was rerun. ghauri has no SQLite backend; the CRS paranoia table shows matched rules and status codes, not a guarantee about any commercial WAF.</div>
+</body></html>

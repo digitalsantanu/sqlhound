@@ -1,0 +1,91 @@
+
+
+  ________.__                        .__  {1.4.3}
+ /  _____/|  |__ _____   __ _________|__|
+/   \  ___|  |  \\__  \ |  |  \_  __ \  |
+\    \_\  \   Y  \/ __ \|  |  /|  | \/  |
+ \______  /___|  (____  /____/ |__|  |__|
+        \/     \/     \/         https://github.com/r0oth3x49
+                                 An advanced SQL injection detection & exploitation tool.
+  
+
+
+[*] starting @ 14:26:04 /2026-11-29/
+
+[14:26:04] [INFO] flushing session file
+[14:26:04] [INFO] testing connection to the target URL
+[14:26:04] [INFO] testing if the target URL content is stable
+[14:26:04] [INFO] target URL content is stable
+[14:26:04] [WARNING] heuristic (basic) test shows that GET parameter 'id' might not be injectable
+[14:26:04] [INFO] testing for SQL injection on GET parameter 'id'
+[14:26:04] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'
+[14:26:04] [INFO] GET parameter 'id' appears to be 'AND boolean-based blind - WHERE or HAVING clause' injectable
+[14:26:04] [WARNING] false positive payload detected, Ghauri will perform further test(s) if any to ensure if target is injectable..
+[14:26:05] [INFO] testing 'OR boolean-based blind - WHERE or HAVING clause (NOT)'
+[14:26:05] [INFO] testing 'OR boolean-based blind - WHERE or HAVING clause'
+[14:26:05] [INFO] testing 'Boolean-based blind - Parameter replace'
+[14:26:06] [INFO] testing 'Boolean-based blind - Parameter replace (original value)'
+[14:26:06] [INFO] GET parameter 'id' appears to be 'Boolean-based blind - Parameter replace (original value)' injectable
+[14:26:06] [WARNING] false positive payload detected, Ghauri will perform further test(s) if any to ensure if target is injectable..
+[14:26:06] [INFO] testing 'boolean-based blind - WHERE or HAVING clause (CASE STATEMENT)'
+[14:26:06] [INFO] GET parameter 'id' appears to be 'boolean-based blind - WHERE or HAVING clause (CASE STATEMENT)' injectable
+[14:26:06] [WARNING] false positive payload detected, Ghauri will perform further test(s) if any to ensure if target is injectable..
+[14:26:06] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (MySQL comment)'
+[14:26:07] [INFO] testing 'OR boolean-based blind - WHERE or HAVING clause (MySQL comment)'
+[14:26:07] [INFO] testing 'OR boolean-based blind - WHERE or HAVING clause (NOT - MySQL comment)'
+[14:26:07] [INFO] testing 'MySQL RLIKE boolean-based blind - WHERE, HAVING, ORDER BY or GROUP BY clause'
+[14:26:07] [INFO] testing 'MySQL boolean-based blind - (IF STATEMENT)'
+[14:26:07] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Parameter replace'
+[14:26:07] [INFO] testing 'Microsoft SQL Server/Sybase boolean-based blind - Parameter replace (original value)'
+[14:26:07] [INFO] testing 'PostgreSQL AND boolean-based blind - WHERE or HAVING clause'
+[14:26:07] [INFO] GET parameter 'id' appears to be 'PostgreSQL AND boolean-based blind - WHERE or HAVING clause' injectable
+[14:26:07] [WARNING] false positive payload detected, Ghauri will perform further test(s) if any to ensure if target is injectable..
+[14:26:07] [INFO] testing 'PostgreSQL AND boolean-based blind - WHERE or HAVING clause'
+[14:26:08] [INFO] testing 'Oracle boolean-based blind - Parameter replace'
+[14:26:08] [INFO] testing 'Oracle AND boolean-based blind - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+[14:26:08] [INFO] testing 'Oracle OR boolean-based blind - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+[14:26:08] [INFO] testing 'MySQL >= 5.0.12 time-based blind (query SLEEP)'
+[14:26:08] [INFO] testing 'MySQL >= 5.0.12 stacked queries (query SLEEP)'
+[14:26:08] [INFO] testing 'MySQL >= 5.0.12 time-based blind (IF - comment)'
+[14:26:08] [INFO] testing 'MySQL >= 5.0.12 stacked queries (query SLEEP - comment)'
+[14:26:08] [INFO] testing 'MySQL >= 5.0.12 time-based blind (CASE STATEMENT)'
+[14:26:23] [INFO] testing 'MySQL >= 5.0.12 stacked queries (query SLEEP - CASE STATEMENT)'
+[14:26:24] [INFO] testing 'MySQL >= 5.0.12 time-based blind (SLEEP)'
+[14:26:34] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries'
+[14:26:34] [INFO] testing 'Microsoft SQL Server/Sybase time-based blind (IF)'
+[14:26:34] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (comment)'
+[14:26:34] [INFO] testing 'Microsoft SQL Server/Sybase time-based blind (IF - comment)'
+[14:26:34] [INFO] testing 'PostgreSQL > 8.1 stacked queries'
+[14:26:34] [INFO] testing 'PostgreSQL > 8.1 AND time-based blind (comment)'
+[14:26:34] [INFO] testing 'PostgreSQL stacked queries (heavy query)'
+[14:26:34] [INFO] testing 'PostgreSQL > 8.1 OR time-based blind (comment)'
+[14:26:34] [INFO] testing 'Oracle stacked queries (DBMS_PIPE.RECEIVE_MESSAGE - comment)'
+[14:26:34] [INFO] testing 'Oracle time-based blind (DBMS_PIPE.RECEIVE_MESSAGE - comment)'
+[14:26:34] [INFO] testing 'Oracle stacked queries (DBMS_LOCK.SLEEP - comment)'
+[14:26:34] [INFO] testing 'Oracle time-based blind (DBMS_LOCK.SLEEP - comment)'
+[14:26:34] [INFO] testing 'Oracle stacked queries (USER_LOCK.SLEEP - comment)'
+[14:26:34] [INFO] testing 'Oracle time-based blind (USER_LOCK.SLEEP - comment)'
+[14:26:35] [INFO] testing 'MySQL >= 5.5 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (BIGINT UNSIGNED)'
+[14:26:35] [INFO] testing 'MySQL >= 5.5 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (EXP)'
+[14:26:35] [INFO] testing 'MySQL >= 5.6 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (GTID_SUBSET)'
+[14:26:35] [INFO] testing 'MySQL >= 5.7.8 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (JSON_KEYS)'
+[14:26:35] [INFO] testing 'MySQL >= 5.5 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (DOUBLE)'
+[14:26:35] [INFO] testing 'MySQL >= 5.0 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (FLOOR)'
+[14:26:35] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (UPDATEXML)'
+[14:26:35] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (EXTRACTVALUE)'
+[14:26:35] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (UPDATEXML)'
+[14:26:35] [INFO] testing 'MySQL >= 5.1 AND string error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (UPDATEXML)'
+[14:26:35] [INFO] testing 'MySQL >= 5.1 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (EXTRACTVALUE)'
+[14:26:35] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause'
+[14:26:35] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (IN)'
+[14:26:35] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONVERT)'
+[14:26:36] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (CONCAT)'
+[14:26:36] [INFO] testing 'Microsoft SQL Server/Sybase AND string error-based - WHERE or HAVING clause (IN)'
+[14:26:36] [INFO] testing 'Microsoft SQL Server/Sybase AND string error-based - WHERE or HAVING clause'
+[14:26:36] [INFO] testing 'PostgreSQL AND error-based - WHERE or HAVING clause'
+[14:26:36] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (CTXSYS.DRITHSX.SN)'
+[14:26:36] [WARNING] GET parameter 'id' does not seem to be injectable
+[14:26:36] [CRITICAL] all tested parameters do not appear to be injectable.
+
+[*] ending @ 14:26:36 /2026-11-29/
+

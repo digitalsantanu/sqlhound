@@ -36,9 +36,10 @@ def dvwa_cookie():
     return cookies
 
 
-def run_sqlhound(url, headers, techniques="BTEU", delay=1.0):
+def run_sqlhound(url, headers, techniques="BTEU", delay=1.0, all_techniques=False):
     client = Client(timeout=10, retries=0, rate=100, max_requests=3000)
-    scanner = Scanner(client, techniques=techniques, waf_mode="off", stop_on_first=False,
+    scanner = Scanner(client, techniques=techniques, waf_mode="off",
+                      stop_on_first=not all_techniques,
                       baseline_samples=3, delay=delay)
     started = time.time()
     findings = scanner.scan(HttpRequest("GET", url, dict(headers)))
@@ -81,16 +82,22 @@ def main():
     rows = []
     for target in targets:
         print("== %s" % target["name"])
-        hound = run_sqlhound(target["url"], target["headers"])
-        print("  sqlhound: %s %s %d req %.0fs" % (hound["detected"], hound["techniques"],
-                                                  hound["requests"], hound["seconds"]))
+        fast = run_sqlhound(target["url"], target["headers"], all_techniques=False)
+        print("  sqlhound fast: %s %s %d req %.0fs" % (fast["detected"], fast["techniques"],
+                                                       fast["requests"], fast["seconds"]))
+        sys.stdout.flush()
+        everything = run_sqlhound(target["url"], target["headers"], all_techniques=True)
+        print("  sqlhound all:  %s %s %d req %.0fs" % (
+            everything["detected"], everything["techniques"],
+            everything["requests"], everything["seconds"]))
         sys.stdout.flush()
         mapped = run_sqlmap(target["url"], target["sqlmap"])
         print("  sqlmap:   %s %s %.0fs%s" % (mapped["detected"], mapped["techniques"],
                                             mapped["seconds"],
                                             " TIMEOUT" if mapped["timed_out"] else ""))
         sys.stdout.flush()
-        rows.append({"target": target["name"], "sqlhound": hound, "sqlmap": mapped})
+        rows.append({"target": target["name"], "sqlhound_fast": fast,
+                     "sqlhound_all": everything, "sqlmap": mapped})
     with open(os.path.join(HERE, "results-external.json"), "w", encoding="utf-8") as handle:
         json.dump({"rows": rows}, handle, indent=2)
     print("written results-external.json")

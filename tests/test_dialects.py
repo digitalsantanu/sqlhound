@@ -38,6 +38,11 @@ def test_union_payloads_include_quote_free_variant():
     assert len(payloads) == len(set(payloads))
 
 
+def test_mysql_time_pairs_include_subquery_shapes():
+    names = {pair.label for pair in MySQL().time_pairs(2)}
+    assert {"sleep-subquery", "if-subquery"} <= names
+
+
 def test_time_pairs_are_templates_with_placeholders():
     for dialect in (MySQL(), SQLite()):
         pairs = dialect.time_pairs(2)

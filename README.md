@@ -62,7 +62,7 @@ the classic scanners.
 - **CLI**: `scan`, `discover`, `retest`, `mutators`.
 - **Chaining**: `--chain sqlmap|ghauri` prints an equivalent exploitation
   command; `--chain-run` executes it when the tool is installed.
-- **48 tests** (`pytest -q`), no network access required.
+- **55 tests** (`pytest -q`), no network access required.
 - **Measured benchmark**: a 22-parameter labelled corpus (8 injectable, 14 safe
   controls), head-to-head with sqlmap, and a real OWASP CRS run in Docker
   (numbers and reproduction commands under *Benchmarks*).
@@ -108,6 +108,24 @@ Useful flags: `--technique BEUT`, `--level 1..3`, `--risk 1..3`,
 `--waf auto|off|force|<vendor>`, `--dbms auto|sqlite|mysql|...`, `--delay`,
 `--timeout`, `--rate`, `--max-requests`, `--proxy`, `--insecure`, `--quiet`,
 `--all-techniques` (keep going after the first confirmed technique).
+
+Levels follow sqlmap's convention: level 1 tests query, form, path and template
+points; level 2 also tests cookies and custom `X-*` headers; level 3 adds the
+extra payload shapes. That is why a default DVWA scan is cheap: its session and
+`security` cookies are not injection candidates until `--level 2`.
+
+Authenticated targets:
+
+```bash
+sqlhound scan -u "http://target/account?id=1" \
+  --login-url "http://target/login.php" \
+  --login-data username=admin --login-data password=secret \
+  --session-save session.json          # later: --session-load session.json
+```
+
+`--login-token-field` (default `user_token`) and `--login-token-regex` handle
+CSRF tokens; the login POST carries the token and the session cookies are reused
+for the scan.
 
 ---
 
@@ -236,6 +254,8 @@ pair for that target.
 Everything in this section was run on the machine described below, from the
 scripts in `bench/`, with the raw output committed next to them. The corpus,
 the WAF and the vulnerable apps are local; no external host was touched.
+`python bench/dashboard.py` renders every result file into
+`bench/dashboard.html` (the same numbers as the tables below).
 
 Environment: Windows 11, Python 3.14.5, sqlmap 1.9.x from `vendor/sqlmap`,
 Docker Desktop 29.6.1 (Linux containers).
@@ -257,12 +277,13 @@ Run: `python bench/run.py --tag final` (starts the corpus app on :8801).
 |---|---|
 | TP / FP / FN / TN | 8 / 0 / 0 / 14 |
 | precision / recall / F1 | 1.000 / 1.000 / 1.000 |
-| requests | 2,760 |
-| wall time | 73.8 s |
+| requests | 3,024 |
+| wall time | 112.6 s |
 
 Confirmed techniques: all four (error, boolean, time, UNION) on the numeric,
-JSON, cookie, header and dynamic parameters; error + UNION on the string and
-LIKE contexts; boolean + error + time on the GraphQL template point.
+JSON, cookie, header and dynamic parameters; error + time + UNION on the string
+context; error + UNION on LIKE; boolean + error + time on the GraphQL template
+point. The CI run at `--delay 0.1` makes the same 3,024 requests in 44.5 s.
 
 The first full run (`bench/results-before.json`) scored recall 0.750 and
 precision 0.857. It exposed four gaps: a UNION marker reflected by an echo page
@@ -285,30 +306,62 @@ per target, against nine of the same endpoints (four injectable, five safe).
 Both tools find every injectable parameter and stay clean on the controls. The
 differences are in cost and in which technique fires:
 
-| endpoint | sqlhound | sqlmap |
+| endpoint | sqlhound (`--all-techniques`) | sqlmap |
 |---|---|---|
-| `/p/like?q=ph` | error + UNION, 53 req | UNION only, 115 req |
-| `/p/dynamic?id=1` | error + boolean + time + UNION, 48 req | UNION only, 125 req |
-| `/p/int?id=1` | four techniques, 48 req | four techniques, 62 req |
+| `/p/like?q=ph` | error + UNION, 49 req | UNION only, 115 req |
+| `/p/dynamic?id=1` | error + boolean + time + UNION, 52 req | UNION only, 125 req |
+| `/p/int?id=1` | four techniques, 52 req | four techniques, 62 req |
 
-Timing was not normalised (local loopback, one run per target), so request
-counts are the more meaningful cost metric here.
+Those sqlhound costs are the evidence-first mode. The default stops at the first
+confirmed technique and needs 9 requests on each of these three endpoints; the
+table uses `--all-techniques` so the comparison against sqlmap, which always
+tests every technique, is like for like. Timing was not normalised (local
+loopback, one run per target), so request counts are the more meaningful cost
+metric here.
 
 ### DVWA and Juice Shop
 
 `python bench/compare_external.py` uses containers `vulnerables/web-dvwa`
 (:8080) and `bkimminich/juice-shop` (:3001).
 
-| target | sqlhound | sqlmap |
-|---|---|---|
-| DVWA `/vulnerabilities/sqli/?id=1` (MySQL) | error + UNION, 463 req, 13 s | boolean + error + time + UNION, 10 s |
-| Juice Shop `/rest/products/search?q=apple` (SQLite) | error-based, 89 req, 3 s | not detected (40 x HTTP 500), 5 s |
+| target | sqlhound (default) | sqlhound `--all-techniques` | sqlmap |
+|---|---|---|---|
+| DVWA `/vulnerabilities/sqli/?id=1` (MySQL) | error, 142 req, 6 s | error + time + UNION, 203 req, 23 s | boolean + error + time + UNION, 9 s |
+| Juice Shop `/rest/products/search?q=apple` (SQLite) | error, 9 req, 0 s | error, 85 req, 2 s | not detected (HTTP 500s), 6 s |
 
-The DVWA row is a real trade-off: the scanner runs every technique when asked
-(the same behaviour as `--all-techniques`), which costs delayed requests;
-sqlmap stops earlier. The Juice Shop row is the interesting one: sqlmap's
-payloads mostly ended in 500s, while SQLite's error text leaked enough to
-confirm with a single quote.
+The default scan stops at the first confirmed technique, so DVWA costs 142
+requests instead of 203 and stops before the 1-second sleep trials. The
+`--all-techniques` column is the evidence-first mode: it keeps testing after a
+finding and therefore pays for timing. Both modes cost more than sqlmap's 9 s
+because sqlmap starts with cheaper checks and our timing trials are explicit
+permutation tests rather than one delay comparison.
+
+The Juice Shop row is the interesting one: sqlmap's payloads mostly ended in
+500s, while SQLite's error text leaked enough to confirm with a single quote.
+
+### Head-to-head with ghauri
+
+`python bench/compare_ghauri.py` runs ghauri 1.4.3 (installed from its GitHub
+repository, MIT) with `--batch --level 1 --time-sec 2 --technique BEST`.
+
+| target | sqlhound | ghauri |
+|---|---|---|
+| lab `/p/int` (SQLite) | all four techniques, 48 req | not detected: ghauri has no SQLite backend, 33 s |
+| DVWA (MySQL) | error (fast), error + time + UNION (all), 142 / 203 req | boolean + error + time, 12 s |
+
+That SQLite row is not a win: ghauri simply does not claim SQLite support, so
+the comparison is invalid there. On MySQL the two tools agree on error, boolean
+and time; ghauri missed UNION on this target, sqlhound missed boolean in the
+default (stop-on-first) mode. We did port ghauri's subquery timing shapes
+(`(SELECT 1 FROM (SELECT SLEEP(n))a)` and `IF(1=1,SLEEP(n),0)` inside a
+subquery) into the MySQL time pairs. They are exercised by the unit tests and
+by a direct DVWA timing scan, which now confirms
+`1' AND IF(1=1,SLEEP(2),0)-- -` in 26 requests.
+
+That scan exposed a real bug: timing templates only substituted the value, not
+the surrounding quote, so time-blind detection silently failed on any
+single-quoted context. Templates now carry `{q}` and the engine screens each
+context with every time pair before paying for the permutation trials.
 
 ### Real WAF: OWASP ModSecurity CRS
 
@@ -341,8 +394,71 @@ UNION stays blocked.
 
 The matrix passes the known backend (`sqlite`) so dialect-specific mutations
 such as `bools` are eligible. First scan through a WAF pays the plan search
-(193 requests on CRS); later endpoints reuse the cached `(dialect, waf)` plan
-(81-89 requests).
+(189 requests on CRS); later endpoints reuse the cached `(dialect, waf)` plan
+(85, 77 and 77 requests). The emulated profiles cost 193 for the first scan and
+85-89 afterwards.
+
+### CRS rule attribution, paranoia levels 1-4
+
+`python bench/crs_attribution.py` restarts the CRS container once per paranoia
+level, sends 20 payloads with a unique `_r` marker, then reads the JSON audit
+log (the image already enables `MODSEC_AUDIT_LOG=/dev/stdout`) and maps each
+transaction URI to its `ruleId` messages. This is evidence, not inference: the
+status and the rule IDs come from the same request.
+
+| paranoia | blocked | distinct rule IDs | payloads that still passed |
+|---|---|---|---|
+| 1 | 17/20 | 7 | `1'`, `1"`, `1 AND TRUE` |
+| 2 | 17/20 | 24 | same three |
+| 3 | 17/20 | 22 | same three |
+| 4 | 17/20 | 20 | same three |
+
+Raising paranoia adds rules (24 distinct IDs at PL2 versus 7 at PL1, including
+942130/942180/942200/942330/942361/942362/942370/942390/942400/942410/942480)
+but does not change the three payloads that pass. The quote alone is matched by
+942330 at PL4, yet the response was a backend 500, not a 403: a matching rule
+and a blocked request are different facts, which is why the script records both.
+
+Representative attributions at PL1:
+
+| payload | triggering CRS rules |
+|---|---|
+| `1 AND 1=1` | 942100 (libinjection), 942130 (boolean-based attack) |
+| `1 OR 1=1` | 942100, 942130 |
+| `1 UNION SELECT NULL,NULL` | 942100, 942190 (code execution/information gathering) |
+| `1 AND SLEEP(1)` | 942100, 942160 (sleep/benchmark blind tests) |
+| `1 AND EXTRACTVALUE(1,1)` | 942100, 942151 (SQL function name) |
+| `1 AND 1=1#` | 942100, 942130 |
+
+The remaining IDs in the logs (920350, 932350, 933161, 920273) come from generic
+protocol/header rules, not from the SQLi family; they are kept in
+`bench/results-crs.json` but not credited as SQLi detections.
+
+This explains the matrix result: `bools` uses `AND TRUE`, and `TRUE` is one of
+the three forms that pass at every paranoia level. The mutation loop did not
+find a magic comment; it found the one boolean literal CRS does not score.
+
+### Rule-level mutation analysis
+
+`python bench/rule_mining.py` parses the 68 `SecRule` entries in
+`vendor/coreruleset/rules/REQUEST-942-APPLICATION-ATTACK-SQLI.conf`: 53 are
+plain regexes that Python can compile, 15 are `@detectSQLi` (libinjection) or
+unparsed. It then applies each mutation plan to five probes and counts how many
+of the 53 regexes still match the raw string.
+
+| plan | regex rules matched | rules from identity that no longer match |
+|---|---|---|
+| identity | 18 | - |
+| `ws` | 15 | 942190, 942300, 942360, 942362, 942390 |
+| `fncomment` | 18 | 942160, 942300 |
+| `ws + fncomment` | 14 | 942160, 942190, 942300, 942360, 942362, 942390 |
+| `bools` | 17 | 942390 |
+
+Caveat: CRS transforms payloads (URL decode, comment removal, case folding) and
+uses libinjection, which this script does not model. A regex that does not match
+the raw string may still match after transformations, and 15 rules cannot be
+tested at all. The table is a map of which signatures a mutation family touches,
+not a bypass claim; the PL1-4 attribution above is the end-to-end check.
 
 ### Boolean detection on dynamic pages
 
@@ -401,6 +517,11 @@ query parameter, including WAF adaptation.
 Exit codes: `0` no findings, `1` findings (scan) or open issues (retest), `2`
 usage/runtime error.
 
+Releasing: pushing a `v*` tag runs `.github/workflows/release.yml`, which builds
+the wheel and publishes through PyPI trusted publishing. That requires the
+trusted publisher to be configured on PyPI first; until then the workflow only
+runs the build job.
+
 ---
 
 ## Chaining to sqlmap / ghauri
@@ -428,6 +549,7 @@ sqlhound/
   chain.py               sqlmap / ghauri command construction
   core/request.py        URL, raw request, JSON, cookie, header, path, template points
   core/client.py         HTTP client, retries, rate limit, request budget
+  core/session.py        login flows, CSRF token extraction, cookie save/load
   core/stats.py          permutation test, similarity, medians, MAD
   core/waf.py            vendor fingerprints + response classifier
   payloads/dialects.py   DBMS templates, literals, error signatures
@@ -438,8 +560,12 @@ sqlhound/
   discovery/             openapi.py, graphql.py, crawl.py
   report/output.py       JSON, SARIF, Markdown, retest diff
 demo/                    vulnerable app, WAF, demo runner
-bench/                   labelled corpus, sqlmap head-to-head, WAF matrix, emulations
-tests/                   48 unit tests
+bench/                   labelled corpus, sqlmap/ghauri head-to-head, WAF matrix,
+                         CRS paranoia attribution, rule mining, CI gate
+bench/dashboard.py       renders bench/dashboard.html from the result files
+upstream/                ghauri SQLite proposal and sqlmap observations (no PRs)
+tests/                   55 unit tests
+.github/workflows/       CI (tests + corpus gate) and tagged PyPI release
 ```
 
 ---
@@ -448,7 +574,7 @@ tests/                   48 unit tests
 
 ```
 pytest -q
-48 passed
+55 passed
 ```
 
 The suite covers request parsing and rendering (including duplicate parameters,
@@ -460,11 +586,19 @@ test: it starts a real server and runs the real engine against it.
 The benchmark scripts are integration tests too, and they need no network:
 
 ```bash
-python bench/run.py --tag final        # labelled corpus, 74 s
+python bench/run.py --tag final        # labelled corpus, 113 s at --delay 1
+python bench/check.py                  # CI gate: fixed matrix at --delay 0.1, 45 s
 python bench/compare_sqlmap.py         # head-to-head, needs vendor/sqlmap
+python bench/compare_ghauri.py         # needs ghauri on PATH
 python bench/compare_external.py       # needs the DVWA and Juice Shop containers
 python bench/waf_matrix.py             # needs the CRS container and :8801
+python bench/crs_attribution.py        # CRS PL1-4, restarts the container
+python bench/rule_mining.py            # parses vendor/coreruleset, no network
+python bench/dashboard.py              # renders bench/dashboard.html
 ```
+
+`.github/workflows/ci.yml` runs `pytest -q`, then `python bench/check.py` on
+Python 3.9 and 3.12, so a detection or count regression fails the build.
 
 ---
 
@@ -477,7 +611,9 @@ python bench/waf_matrix.py             # needs the CRS container and :8801
   commercial product.
 - **The benchmark is small and local.** Twenty-two synthetic parameters plus two
   deliberately vulnerable apps, with sqlmap at `--level=1 --risk=1` and a 1-2 s
-  delay. It is evidence, not a claim about the whole web. ghauri was not run.
+  delay. It is evidence, not a claim about the whole web. ghauri was run only on
+  its supported DBMS (MySQL via DVWA); it has no SQLite backend, so its lab
+  result says nothing about detection quality.
 - **Detection only.** No extraction, no shells, no OOB channels. sqlmap and
   ghauri remain the right tools after a finding.
 - **Heuristics can still be wrong.** Dynamic pages are handled by masking

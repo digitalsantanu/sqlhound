@@ -20,7 +20,7 @@ from dataclasses import replace
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from ..core.client import Client, Response
-from ..core.request import HttpRequest, InjectionPoint, injection_points, render
+from ..core.request import HttpRequest, InjectionPoint, filter_points, injection_points, render
 from ..core import stats, waf
 from ..payloads.dialects import Dialect, Pair, get_dialect, match_dbms
 from ..payloads.adaptive import MutationSearch, Plan
@@ -158,7 +158,10 @@ class Scanner:
 
     # --------------------------------------------------------------- scanning
     def scan(self, request: HttpRequest, points: Optional[Sequence[InjectionPoint]] = None) -> List[Finding]:
-        points = list(points) if points is not None else injection_points(request)
+        if points is not None:
+            points = list(points)
+        else:
+            points = filter_points(injection_points(request), self.level)
         findings: List[Finding] = []
         for point in points:
             self.log("testing %s on %s" % (point.label(), request.url))
@@ -422,43 +425,69 @@ class Scanner:
         base = self._buster(request)
         baseline_median = stats.median([response.elapsed for response in baseline])
         threshold = self.delay * 0.65
-        for pair in dialect.time_pairs(self.delay, self.level):
-            filled = Pair(
-                pair.label,
-                pair.true_value.replace("{v}", point.value).replace("{d}", str(self.delay)),
-                pair.false_value.replace("{v}", point.value).replace("{d}", str(self.delay)),
-                pair.technique,
-            )
-            samples = 3
-            trial = self._time_trial(base, point, dialect, plan, filled, samples)
-            if trial["effect_s"] >= threshold * 0.6 and trial["p_value"] > 0.05:
-                samples = 5
+        pairs = dialect.time_pairs(self.delay, self.level)
+        if not pairs:
+            return None
+
+        def build(template: str, context) -> str:
+            text = template.replace("{v}", point.value).replace("{q}", context.quote)
+            text = text.replace("{d}", str(self.delay))
+            if context.needs_comment:
+                text += dialect.comment
+            return text
+
+        for context in dialect.contexts(self.level):
+            # Cheap screen: try each pair once per context. The dialect is often
+            # unknown, so pairs for other DBMSes error out here and the pair that
+            # actually delays (e.g. SQLite's recursive heavy query) survives.
+            screened = []
+            for pair in pairs:
+                screen_true = build(pair.true_value, context)
+                screen_false = build(pair.false_value, context)
+                true_response = self._send(base, point, screen_true, plan, dialect, "time")
+                false_response = self._send(base, point, screen_false, plan, dialect, "time")
+                if true_response.error or false_response.error:
+                    continue
+                effect = true_response.elapsed - false_response.elapsed
+                screened.append((effect, pair))
+            screened.sort(key=lambda item: item[0], reverse=True)
+            for effect, pair in screened:
+                if effect < max(0.05, self.delay * 0.35):
+                    continue
+                filled = Pair("%s/%s" % (pair.label, context.name),
+                              build(pair.true_value, context),
+                              build(pair.false_value, context), pair.technique)
+                samples = 3
                 trial = self._time_trial(base, point, dialect, plan, filled, samples)
-            if trial["effect_s"] < threshold:
-                continue
-            if trial["p_value"] > 0.05:
-                continue
-            if stats.median(trial["true"]) < baseline_median + self.delay * 0.5:
-                continue
-            payload = plan.apply(filled.true_value, dialect)
-            confidence = min(0.99, 0.75 + 0.24 * min(1.0, trial["effect_s"] / max(self.delay, 1)))
-            confidence = round(min(confidence, 0.99), 2)
-            self.log("  time blind confirmed (%s): %.2fs, p=%.4f" % (
-                filled.label, trial["effect_s"], trial["p_value"]))
-            return Finding(
-                url=request.url, method=request.method, point_kind=point.kind, point_name=point.name,
-                technique="time-blind", dbms=dialect.name if dialect.name != "generic" else "unknown",
-                confidence=confidence, payload=payload,
-                evidence={
-                    "pair": filled.label,
-                    "true_payload": payload,
-                    "false_payload": plan.apply(filled.false_value, dialect),
-                    "delay_s": self.delay,
-                    "samples": samples,
-                    "baseline_median_s": round(baseline_median, 3),
-                    "trial": trial,
-                },
-            )
+                if trial["effect_s"] >= threshold * 0.6 and trial["p_value"] > 0.05:
+                    samples = 5
+                    trial = self._time_trial(base, point, dialect, plan, filled, samples)
+                if trial["effect_s"] < threshold:
+                    continue
+                if trial["p_value"] > 0.05:
+                    continue
+                if stats.median(trial["true"]) < baseline_median + self.delay * 0.5:
+                    continue
+                payload = plan.apply(filled.true_value, dialect)
+                confidence = min(0.99, 0.75 + 0.24 * min(1.0, trial["effect_s"] / max(self.delay, 1)))
+                confidence = round(min(confidence, 0.99), 2)
+                self.log("  time blind confirmed (%s): %.2fs, p=%.4f" % (
+                    filled.label, trial["effect_s"], trial["p_value"]))
+                return Finding(
+                    url=request.url, method=request.method, point_kind=point.kind,
+                    point_name=point.name, technique="time-blind",
+                    dbms=dialect.name if dialect.name != "generic" else "unknown",
+                    confidence=confidence, payload=payload,
+                    evidence={
+                        "pair": filled.label,
+                        "true_payload": payload,
+                        "false_payload": plan.apply(filled.false_value, dialect),
+                        "delay_s": self.delay,
+                        "samples": samples,
+                        "baseline_median_s": round(baseline_median, 3),
+                        "trial": trial,
+                    },
+                )
         return None
 
     # ------------------------------------------------------------------ union
