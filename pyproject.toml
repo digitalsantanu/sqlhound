@@ -5,14 +5,30 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sqlhound"
 version = "0.1.0"
-description = "SQL injection detection with statistical confirmation and adaptive WAF mutation"
+description = "SQL injection detection with statistical confirmation, adaptive WAF mutation, and a meta mode for sqlmap + ghauri"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "sqlhound contributors"}]
-keywords = ["security", "sqli", "sql-injection", "waf", "penetration-testing"]
+keywords = ["security", "sqli", "sql-injection", "waf", "penetration-testing", "sqlmap", "ghauri"]
 dependencies = ["requests>=2.28"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Security",
+]
+
+[project.urls]
+Homepage = "https://github.com/digitalsantanu/sqlhound"
+Repository = "https://github.com/digitalsantanu/sqlhound"
+Issues = "https://github.com/digitalsantanu/sqlhound/issues"
+Benchmarks = "https://digitalsantanu.github.io/sqlhound/"
+Changelog = "https://github.com/digitalsantanu/sqlhound/releases"
 
 [project.optional-dependencies]
 yaml = ["PyYAML>=6"]
