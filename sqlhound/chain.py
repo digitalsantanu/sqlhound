@@ -24,7 +24,11 @@ def build_command(tool: str, finding: Finding, extra: Optional[List[str]] = None
         command = [binary, "-u", finding.url, "--data", "x=1", "-p", finding.point_name, "--batch"]
     else:
         return None
-    command += ["--level", "3", "--risk", "2", "--technique", "BEUSTQ"]
+    if tool == "ghauri":
+        # ghauri has no --risk and supports B/E/U/S/T (no stacked-query Q)
+        command += ["--level", "3", "--technique", "BEST"]
+    else:
+        command += ["--level", "3", "--risk", "2", "--technique", "BEUSTQ"]
     if extra:
         command += extra
     return command
