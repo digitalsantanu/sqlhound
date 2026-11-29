@@ -147,7 +147,8 @@ code { font: 12px ui-monospace, Consolas, monospace; background: var(--soft); pa
 <h2>ghauri</h2>
 %s
 
-<div class="foot">Honest scope: local lab, synthetic corpus, one run per profile unless a matrix was rerun. ghauri has no SQLite backend; the CRS paranoia table shows matched rules and status codes, not a guarantee about any commercial WAF.</div>
+<div class="foot">Honest scope: local lab, synthetic corpus, one run per profile unless a matrix was rerun. ghauri has no SQLite backend; the CRS paranoia table shows matched rules and status codes, not a guarantee about any commercial WAF.<br>
+Source and scanner: <a href="https://github.com/digitalsantanu/sqlhound">github.com/digitalsantanu/sqlhound</a> · MIT</div>
 </body></html>"""
     values = [
         datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -167,7 +168,10 @@ code { font: 12px ui-monospace, Consolas, monospace; background: var(--soft); pa
         html = html.replace("%s", str(value), 1)
     with open(OUT, "w", encoding="utf-8") as handle:
         handle.write(html)
-    print("written", os.path.relpath(OUT, os.path.dirname(HERE)))
+    pages = os.path.join(HERE, "..", "docs", "index.html")
+    with open(pages, "w", encoding="utf-8") as handle:
+        handle.write(html)
+    print("written", os.path.relpath(OUT, os.path.dirname(HERE)), "and docs/index.html")
 
 
 if __name__ == "__main__":

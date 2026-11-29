@@ -24,7 +24,7 @@ code { font: 12px ui-monospace, Consolas, monospace; background: var(--soft); pa
 .foot { margin-top: 34px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 </style></head><body>
 <h1>sqlhound benchmark dashboard</h1>
-<p>Generated 2026-11-29 15:59 from <code>bench/results-*.json</code>. Every number comes from a local run; nothing is estimated.</p>
+<p>Generated 2026-11-29 16:04 from <code>bench/results-*.json</code>. Every number comes from a local run; nothing is estimated.</p>
 <div class="cards"><div class='card'><b>8</b><span>true positives</span></div><div class='card'><b>0</b><span>false positives</span></div><div class='card'><b>0</b><span>false negatives</span></div><div class='card'><b>14</b><span>true negatives</span></div></div>
 <p>3024 requests, 112.6 s at delay 1.0; precision 1.000, recall 1.000.</p>
 
@@ -52,5 +52,6 @@ code { font: 12px ui-monospace, Consolas, monospace; background: var(--soft); pa
 <h2>ghauri</h2>
 <table class=''><thead><tr><th>target</th><th>detected</th><th>techniques</th><th>seconds</th></tr></thead><tbody><tr><td>lab /p/int (SQLite)</td><td>False</td><td>none</td><td>33</td></tr><tr><td>DVWA /vulnerabilities/sqli/ (MySQL)</td><td>True</td><td>boolean-based blind, error-based, time-based blind</td><td>12</td></tr></tbody></table>
 
-<div class="foot">Honest scope: local lab, synthetic corpus, one run per profile unless a matrix was rerun. ghauri has no SQLite backend; the CRS paranoia table shows matched rules and status codes, not a guarantee about any commercial WAF.</div>
+<div class="foot">Honest scope: local lab, synthetic corpus, one run per profile unless a matrix was rerun. ghauri has no SQLite backend; the CRS paranoia table shows matched rules and status codes, not a guarantee about any commercial WAF.<br>
+Source and scanner: <a href="https://github.com/digitalsantanu/sqlhound">github.com/digitalsantanu/sqlhound</a> · MIT</div>
 </body></html>
