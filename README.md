@@ -7,6 +7,8 @@
   <img alt="python" src="https://img.shields.io/badge/python-3.9%2B-3776ab">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-22c55e">
   <img alt="meta mode" src="https://img.shields.io/badge/meta-sqlmap%20%2B%20ghauri-f97316">
+  <a href="https://digitalsantanu.github.io/sqlhound/"><img alt="live benchmarks"
+    src="https://img.shields.io/badge/live-benchmarks-0ea5e9"></a>
 </p>
 
 <p align="center"><b>Detection-first SQL injection scanner with statistical confirmation,
@@ -357,6 +359,9 @@ the WAF and the vulnerable apps are local; no external host was touched.
 
 <p align="center"><img src="docs/dashboard.png" width="720"
   alt="sqlhound benchmark dashboard: corpus counts, sqlmap and WAF tables"></p>
+
+Live page: <https://digitalsantanu.github.io/sqlhound/> (rendered from the same
+result files; the screenshot above is a crop).
 
 Environment: Windows 11, Python 3.14.5, sqlmap 1.10.11.91 from
 `vendor/sqlmap`, Docker Desktop 29.6.1 (Linux containers).
