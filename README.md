@@ -62,14 +62,17 @@ the classic scanners.
 - **CLI**: `scan`, `discover`, `retest`, `mutators`.
 - **Chaining**: `--chain sqlmap|ghauri` prints an equivalent exploitation
   command; `--chain-run` executes it when the tool is installed.
-- **43 tests** (`pytest -q`), no network access required.
+- **48 tests** (`pytest -q`), no network access required.
+- **Measured benchmark**: a 22-parameter labelled corpus (8 injectable, 14 safe
+  controls), head-to-head with sqlmap, and a real OWASP CRS run in Docker
+  (numbers and reproduction commands under *Benchmarks*).
 
 ### Not implemented
 
 - data extraction, DB dumps, file read/write, OS shell, privilege escalation
 - stacked queries, out-of-band (DNS/HTTP) exfiltration, second-order injection
 - authenticated scanning workflows, session recording, scope files
-- a benchmark against sqlmap on real-world targets (see *Honest limitations*)
+- a ghauri head-to-head (only command construction is implemented)
 
 ---
 
@@ -228,6 +231,147 @@ pair for that target.
 
 ---
 
+## Benchmarks
+
+Everything in this section was run on the machine described below, from the
+scripts in `bench/`, with the raw output committed next to them. The corpus,
+the WAF and the vulnerable apps are local; no external host was touched.
+
+Environment: Windows 11, Python 3.14.5, sqlmap 1.9.x from `vendor/sqlmap`,
+Docker Desktop 29.6.1 (Linux containers).
+
+### Labelled corpus
+
+`bench/labapp.py` exposes 22 labelled parameters over SQLite and
+`bench/labels.json` is the ground truth:
+
+- eight injectable parameters: numeric query, single-quote string, LIKE, JSON
+  body, cookie, custom header, dynamic page, GraphQL template argument;
+- fourteen safe controls chosen as classic false-positive traps: parameterized
+  numeric/string/JSON/GraphQL, reflection-only echo, 500-on-bad-input, random
+  token + counter, random-length filler, random 0-50 ms latency, permanent 404.
+
+Run: `python bench/run.py --tag final` (starts the corpus app on :8801).
+
+| metric | value |
+|---|---|
+| TP / FP / FN / TN | 8 / 0 / 0 / 14 |
+| precision / recall / F1 | 1.000 / 1.000 / 1.000 |
+| requests | 2,760 |
+| wall time | 73.8 s |
+
+Confirmed techniques: all four (error, boolean, time, UNION) on the numeric,
+JSON, cookie, header and dynamic parameters; error + UNION on the string and
+LIKE contexts; boolean + error + time on the GraphQL template point.
+
+The first full run (`bench/results-before.json`) scored recall 0.750 and
+precision 0.857. It exposed four gaps: a UNION marker reflected by an echo page
+(counted as injection; fixed with a payload-echo guard), custom `X-*` headers
+missing from the injection-point allowlist (fixed), a harness bug that sent the
+GraphQL body without the injection sentinel (fixed in `bench/`), and the
+dynamic-page boolean miss described below.
+
+### Head-to-head with sqlmap
+
+`python bench/compare_sqlmap.py` runs the real `vendor/sqlmap/sqlmap.py` with
+`--batch --level=1 --risk=1 --technique=BEUST --time-sec=1` and a fresh session
+per target, against nine of the same endpoints (four injectable, five safe).
+
+| tool | TP | FP | FN | TN | precision | recall |
+|---|---|---|---|---|---|---|
+| sqlhound | 4 | 0 | 0 | 5 | 1.000 | 1.000 |
+| sqlmap | 4 | 0 | 0 | 5 | 1.000 | 1.000 |
+
+Both tools find every injectable parameter and stay clean on the controls. The
+differences are in cost and in which technique fires:
+
+| endpoint | sqlhound | sqlmap |
+|---|---|---|
+| `/p/like?q=ph` | error + UNION, 53 req | UNION only, 115 req |
+| `/p/dynamic?id=1` | error + boolean + time + UNION, 48 req | UNION only, 125 req |
+| `/p/int?id=1` | four techniques, 48 req | four techniques, 62 req |
+
+Timing was not normalised (local loopback, one run per target), so request
+counts are the more meaningful cost metric here.
+
+### DVWA and Juice Shop
+
+`python bench/compare_external.py` uses containers `vulnerables/web-dvwa`
+(:8080) and `bkimminich/juice-shop` (:3001).
+
+| target | sqlhound | sqlmap |
+|---|---|---|
+| DVWA `/vulnerabilities/sqli/?id=1` (MySQL) | error + UNION, 463 req, 13 s | boolean + error + time + UNION, 10 s |
+| Juice Shop `/rest/products/search?q=apple` (SQLite) | error-based, 89 req, 3 s | not detected (40 x HTTP 500), 5 s |
+
+The DVWA row is a real trade-off: the scanner runs every technique when asked
+(the same behaviour as `--all-techniques`), which costs delayed requests;
+sqlmap stops earlier. The Juice Shop row is the interesting one: sqlmap's
+payloads mostly ended in 500s, while SQLite's error text leaked enough to
+confirm with a single quote.
+
+### Real WAF: OWASP ModSecurity CRS
+
+`python bench/waf_matrix.py` runs the corpus app in a container, puts
+`owasp/modsecurity-crs:nginx` (paranoia level 1, inbound anomaly threshold 5) in
+front of it on :8088, and sends four textbook probes before scanning:
+`1'`, `1 UNION SELECT NULL,NULL`, `1 AND SLEEP(1)`, `1 AND 1=1`.
+
+| profile | textbook blocked | techniques still confirmed | plan chosen |
+|---|---|---|---|
+| direct (control) | 0/4 | boolean, error, time, UNION | identity |
+| OWASP CRS (real rules) | 3/4 | boolean, error | `bools` |
+| Cloudflare (emulated) | 3/4 | boolean, error, time | `ws + fncomment` |
+| Imperva (emulated) | 3/4 | boolean, error, time | `ws + fncomment` |
+
+Reading the CRS row: the lone quote passes the CRS rules, so error-based still
+works; `1 AND 1=1` is blocked, but the search discovers `bools` (`1 AND TRUE`)
+and boolean-blind is confirmed on all four endpoints. UNION and time-based were
+not confirmed: every union shape tried and `SLEEP/**/(0)` returned 403. That is
+the honest result - the mutation loop found the bypasses that exist at PL1 and
+did not manufacture one that does not.
+
+The Cloudflare and Imperva rows come from `bench/wafemul.py`, a regex proxy
+that mirrors publicly documented signature families (keyword pairing,
+sleep/benchmark, tautology, quote+logic). It is **not** the vendors' engines,
+and those rows are labelled as emulation, not as a bypass of the commercial
+products. With that caveat, the loop found a two-mutation combination
+(`ws + fncomment`) that keeps `SLEEP` working through the emulated rules while
+UNION stays blocked.
+
+The matrix passes the known backend (`sqlite`) so dialect-specific mutations
+such as `bools` are eligible. First scan through a WAF pays the plan search
+(193 requests on CRS); later endpoints reuse the cached `(dialect, waf)` plan
+(81-89 requests).
+
+### Boolean detection on dynamic pages
+
+`/p/dynamic` changes on every request: random 12-char token, incrementing
+counter, `time.time()` clock. Before this work, two true-branch responses were
+0.94 similar, below the 0.97 intra-branch floor, so boolean comparison gave up.
+The parameter was still reported by error/time/UNION, but a page whose only
+visible difference is boolean would have been a miss.
+
+The fix, in `detect/engine.py`, samples the baseline three times and detects
+which value classes vary between samples:
+
+```python
+digits_vary, tokens_vary = _volatile_runs(baseline_texts)
+```
+
+Digit runs and long alphanumeric tokens are then replaced with `<DYN>` in every
+baseline and trial response before similarity and length are computed. On a
+page flagged volatile the intra-branch floor rises from 0.97 to 0.995, so a
+page with random filler (`/n/noisy`) cannot pass by chance while a real boolean
+branch must be identical after masking.
+
+Measured effect on the corpus: `/p/dynamic` went from three techniques to all
+four (boolean confirmed with `1 AND 1=1` / `1 AND 1=2`). An early version of
+the masking produced one false positive on `/n/noisy`; the stricter per-class
+rule and 0.995 floor removed it, and the final run is 0 FP.
+
+---
+
 ## Discovery
 
 - `--openapi spec.json|yaml`: resolves `$ref`, samples every parameter
@@ -294,7 +438,8 @@ sqlhound/
   discovery/             openapi.py, graphql.py, crawl.py
   report/output.py       JSON, SARIF, Markdown, retest diff
 demo/                    vulnerable app, WAF, demo runner
-tests/                   43 unit tests
+bench/                   labelled corpus, sqlmap head-to-head, WAF matrix, emulations
+tests/                   48 unit tests
 ```
 
 ---
@@ -303,7 +448,7 @@ tests/                   43 unit tests
 
 ```
 pytest -q
-43 passed
+48 passed
 ```
 
 The suite covers request parsing and rendering (including duplicate parameters,
@@ -312,22 +457,33 @@ WAF classification, dialect literals and payload builders, mutation plans,
 report writers, discovery front-ends and the CLI. The demo is the integration
 test: it starts a real server and runs the real engine against it.
 
+The benchmark scripts are integration tests too, and they need no network:
+
+```bash
+python bench/run.py --tag final        # labelled corpus, 74 s
+python bench/compare_sqlmap.py         # head-to-head, needs vendor/sqlmap
+python bench/compare_external.py       # needs the DVWA and Juice Shop containers
+python bench/waf_matrix.py             # needs the CRS container and :8801
+```
+
 ---
 
 ## Honest limitations
 
-- **The demo WAF is simulated.** It is a small regex blocklist, not Cloudflare
-  or Imperva. The evasion results prove the mutation search works against the
-  rules it is given; they do not prove a bypass of any specific commercial WAF.
-- **No benchmark against sqlmap or ghauri.** No head-to-head numbers are claimed
-  here. A fair benchmark needs a labelled corpus and controlled targets; that
-  is future work, not a result.
+- **WAF coverage is split.** Real-rule behaviour is measured against OWASP
+  ModSecurity CRS in Docker (see *Benchmarks*). Cloudflare and Imperva rows are
+  regex emulations of documented signatures, not the vendors' engines; the demo
+  WAF is a naive blocklist. None of this proves a bypass of a specific
+  commercial product.
+- **The benchmark is small and local.** Twenty-two synthetic parameters plus two
+  deliberately vulnerable apps, with sqlmap at `--level=1 --risk=1` and a 1-2 s
+  delay. It is evidence, not a claim about the whole web. ghauri was not run.
 - **Detection only.** No extraction, no shells, no OOB channels. sqlmap and
   ghauri remain the right tools after a finding.
-- **Heuristics can still be wrong.** Statistical confirmation reduces false
-  positives but cannot eliminate them on highly dynamic pages; time-blind
-  detection is sensitive to network jitter and should be run with a suitable
-  `--delay` and `--timeout`.
+- **Heuristics can still be wrong.** Dynamic pages are handled by masking
+  counters, tokens and clocks; a page that changes *structure* on every request
+  can still degrade. Time-blind detection is sensitive to network jitter and
+  should be run with a suitable `--delay` and `--timeout`.
 - **Coverage is bounded by the dialects and templates implemented.** Exotic
   DBMSs, unusual query contexts and second-order flows are out of scope.
 - **Tested on Windows with Python 3.14.** The code targets 3.9+ and has no

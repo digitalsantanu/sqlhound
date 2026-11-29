@@ -67,3 +67,17 @@ def test_duplicate_json_detection_survives_lists():
                           json.dumps({"items": [{"id": 1}, {"id": 2}]}))
     names = [point.name for point in injection_points(request) if point.kind == "json"]
     assert "items.0.id" in names and "items.1.id" in names
+
+def test_custom_x_headers_are_points_but_hop_headers_are_not():
+    request = HttpRequest("GET", "http://h/p", {
+        "X-Item": "1",
+        "X-Requested-With": "XMLHttpRequest",
+        "X-Csrf-Token": "abc",
+        "Accept": "*/*",
+        "Content-Type": "text/plain",
+    })
+    names = {point.name for point in injection_points(request) if point.kind == "header"}
+    assert "X-Item" in names
+    assert "X-Requested-With" not in names
+    assert "X-Csrf-Token" not in names
+    assert "Accept" not in names

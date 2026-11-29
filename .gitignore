@@ -15,3 +15,18 @@ demo/cli.sarif
 demo/cli.md
 demo/cli-targets.json
 request.txt
+
+# vendored upstream projects and benchmark artefacts
+vendor/
+bench/sqlmap-out/
+bench/sqlmap-ext/
+bench/sqlmap-logs/
+bench/scratch_*.py
+bench/__pycache__/
+bench/results-smoke.json
+bench/results-after.json
+bench/results-neg*.json
+bench/results-str*.json
+bench/results-like.json
+bench/results-dyn*.json
+demo/demo-report.sarif

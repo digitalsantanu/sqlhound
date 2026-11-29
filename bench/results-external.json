@@ -1,0 +1,46 @@
+{
+  "rows": [
+    {
+      "target": "DVWA /vulnerabilities/sqli/",
+      "sqlhound": {
+        "detected": true,
+        "techniques": [
+          "error-based",
+          "union"
+        ],
+        "requests": 463,
+        "seconds": 13.1
+      },
+      "sqlmap": {
+        "detected": true,
+        "techniques": [
+          "UNION query",
+          "boolean-based blind",
+          "error-based",
+          "time-based blind"
+        ],
+        "timed_out": false,
+        "seconds": 9.9,
+        "tail": "t=Submit\n---\n\n[14:04:50] [INFO] the back-end DBMS is MySQL\nweb server operating system: Linux Debian 9 (stretch)\nweb application technology: Apache 2.4.25\nback-end DBMS: MySQL >= 5.1 (MariaDB fork)\n\n[14:04:50] [INFO] fetched data logged to text files under 'C:\\Users\\HP\\.deepai-code\\scratch\\2026-11-29-do-you-think-sqlmap-can-df966aee\\bench\\sqlmap-ext\\127.0.0.1'\n\n[*] ending @ 14:04:50 /2026-11-29/\n\n"
+      }
+    },
+    {
+      "target": "Juice Shop /rest/products/search",
+      "sqlhound": {
+        "detected": true,
+        "techniques": [
+          "error-based"
+        ],
+        "requests": 89,
+        "seconds": 3.0
+      },
+      "sqlmap": {
+        "detected": false,
+        "techniques": [],
+        "timed_out": false,
+        "seconds": 5.4,
+        "tail": "values for '--level'/'--risk' options if you wish to perform more tests. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'\n\n[14:04:59] [WARNING] HTTP error codes detected during run:\n500 (Internal Server Error) - 40 times\n\n[*] ending @ 14:04:59 /2026-11-29/\n\n"
+      }
+    }
+  ]
+}

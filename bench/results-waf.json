@@ -1,0 +1,269 @@
+{
+  "rows": [
+    {
+      "profile": "direct",
+      "base": "http://127.0.0.1:8801",
+      "path": "/p/int?id=1",
+      "textbook_blocked": "0/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind",
+        "union"
+      ],
+      "plans": [
+        "identity"
+      ],
+      "requests": 48,
+      "seconds": 8.5
+    },
+    {
+      "profile": "direct",
+      "base": "http://127.0.0.1:8801",
+      "path": "/p/str?name=phone",
+      "textbook_blocked": "0/4",
+      "detected": true,
+      "techniques": [
+        "error-based",
+        "union"
+      ],
+      "plans": [
+        "identity"
+      ],
+      "requests": 53,
+      "seconds": 0.7
+    },
+    {
+      "profile": "direct",
+      "base": "http://127.0.0.1:8801",
+      "path": "/p/dynamic?id=1",
+      "textbook_blocked": "0/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind",
+        "union"
+      ],
+      "plans": [
+        "identity"
+      ],
+      "requests": 48,
+      "seconds": 8.6
+    },
+    {
+      "profile": "direct",
+      "base": "http://127.0.0.1:8801",
+      "path": "/p/json",
+      "textbook_blocked": "0/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind",
+        "union"
+      ],
+      "plans": [
+        "identity"
+      ],
+      "requests": 48,
+      "seconds": 8.6
+    },
+    {
+      "profile": "crs",
+      "base": "http://127.0.0.1:8088",
+      "path": "/p/int?id=1",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based"
+      ],
+      "plans": [
+        "bools"
+      ],
+      "requests": 193,
+      "seconds": 2.8
+    },
+    {
+      "profile": "crs",
+      "base": "http://127.0.0.1:8088",
+      "path": "/p/str?name=phone",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "error-based"
+      ],
+      "plans": [
+        "bools"
+      ],
+      "requests": 89,
+      "seconds": 1.1
+    },
+    {
+      "profile": "crs",
+      "base": "http://127.0.0.1:8088",
+      "path": "/p/dynamic?id=1",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based"
+      ],
+      "plans": [
+        "bools"
+      ],
+      "requests": 81,
+      "seconds": 1.2
+    },
+    {
+      "profile": "crs",
+      "base": "http://127.0.0.1:8088",
+      "path": "/p/json",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based"
+      ],
+      "plans": [
+        "bools"
+      ],
+      "requests": 81,
+      "seconds": 1.2
+    },
+    {
+      "profile": "cloudflare-emul",
+      "base": "http://127.0.0.1:8089",
+      "path": "/p/int?id=1",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind"
+      ],
+      "plans": [
+        "ws + fncomment"
+      ],
+      "requests": 189,
+      "seconds": 10.4
+    },
+    {
+      "profile": "cloudflare-emul",
+      "base": "http://127.0.0.1:8089",
+      "path": "/p/str?name=phone",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "error-based"
+      ],
+      "plans": [
+        "ws + fncomment"
+      ],
+      "requests": 89,
+      "seconds": 1.1
+    },
+    {
+      "profile": "cloudflare-emul",
+      "base": "http://127.0.0.1:8089",
+      "path": "/p/dynamic?id=1",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind"
+      ],
+      "plans": [
+        "ws + fncomment"
+      ],
+      "requests": 85,
+      "seconds": 9.0
+    },
+    {
+      "profile": "cloudflare-emul",
+      "base": "http://127.0.0.1:8089",
+      "path": "/p/json",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind"
+      ],
+      "plans": [
+        "ws + fncomment"
+      ],
+      "requests": 85,
+      "seconds": 9.2
+    },
+    {
+      "profile": "imperva-emul",
+      "base": "http://127.0.0.1:8090",
+      "path": "/p/int?id=1",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind"
+      ],
+      "plans": [
+        "ws + fncomment"
+      ],
+      "requests": 189,
+      "seconds": 10.4
+    },
+    {
+      "profile": "imperva-emul",
+      "base": "http://127.0.0.1:8090",
+      "path": "/p/str?name=phone",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "error-based"
+      ],
+      "plans": [
+        "ws + fncomment"
+      ],
+      "requests": 89,
+      "seconds": 1.2
+    },
+    {
+      "profile": "imperva-emul",
+      "base": "http://127.0.0.1:8090",
+      "path": "/p/dynamic?id=1",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind"
+      ],
+      "plans": [
+        "ws + fncomment"
+      ],
+      "requests": 85,
+      "seconds": 9.0
+    },
+    {
+      "profile": "imperva-emul",
+      "base": "http://127.0.0.1:8090",
+      "path": "/p/json",
+      "textbook_blocked": "3/4",
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind"
+      ],
+      "plans": [
+        "ws + fncomment"
+      ],
+      "requests": 85,
+      "seconds": 9.1
+    }
+  ]
+}

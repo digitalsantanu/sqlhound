@@ -1,0 +1,115 @@
+{
+  "tool": "sqlmap",
+  "version": "1.10.11.91#dev\n\nPress Enter to continue...\n[14:00:47] [ERROR] exit",
+  "config": {
+    "level": 1,
+    "risk": 1,
+    "time_sec": 1,
+    "threads": 1
+  },
+  "tp": 4,
+  "fp": 0,
+  "fn": 0,
+  "tn": 5,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "requests": 859,
+  "rows": [
+    {
+      "path": "/p/int?id=1&Submit=Submit",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "UNION query",
+        "boolean-based blind",
+        "error-based",
+        "time-based blind"
+      ],
+      "requests": 62,
+      "seconds": 5.7,
+      "timed_out": false
+    },
+    {
+      "path": "/p/str?name=phone",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "UNION query",
+        "boolean-based blind",
+        "error-based",
+        "time-based blind"
+      ],
+      "requests": 61,
+      "seconds": 5.9,
+      "timed_out": false
+    },
+    {
+      "path": "/p/like?q=ph",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "UNION query"
+      ],
+      "requests": 115,
+      "seconds": 3.7,
+      "timed_out": false
+    },
+    {
+      "path": "/p/dynamic?id=1",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "UNION query"
+      ],
+      "requests": 125,
+      "seconds": 3.5,
+      "timed_out": false
+    },
+    {
+      "path": "/n/int?id=1",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 98,
+      "seconds": 3.2,
+      "timed_out": false
+    },
+    {
+      "path": "/n/echo?q=x",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 96,
+      "seconds": 3.5,
+      "timed_out": false
+    },
+    {
+      "path": "/n/error?id=1",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 98,
+      "seconds": 3.1,
+      "timed_out": false
+    },
+    {
+      "path": "/n/noisy?page=1",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 108,
+      "seconds": 3.2,
+      "timed_out": false
+    },
+    {
+      "path": "/n/like?q=ph",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 96,
+      "seconds": 3.3,
+      "timed_out": false
+    }
+  ]
+}

@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import itertools
 import random
+import re
 import string
+from html import escape as html_escape
 from dataclasses import replace
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
@@ -28,6 +30,30 @@ from .models import Finding, TECHNIQUE_NAMES
 
 def _rand(n: int = 8) -> str:
     return "".join(random.choice(string.ascii_lowercase + string.digits) for _ in range(n))
+
+
+def _volatile_runs(texts: Sequence[str]) -> Tuple[bool, bool]:
+    """Which value classes vary between baseline samples.
+
+    Returns (digits_vary, tokens_vary). Masking whole classes, not the sampled
+    values, also covers the next counter tick or a fresh random token.
+    """
+    if len(texts) < 2:
+        return (False, False)
+    digits = [set(re.findall(r"[0-9]+", text)) for text in texts]
+    tokens = [set(re.findall(r"[A-Za-z0-9]{8,}", text)) for text in texts]
+    digits_vary = len(set.union(*digits)) > len(set.intersection(*digits))
+    tokens_vary = len(set.union(*tokens)) > len(set.intersection(*tokens))
+    return (digits_vary, tokens_vary)
+
+
+def _mask_dynamic(text: str, volatile: Tuple[bool, bool]) -> str:
+    digits_vary, tokens_vary = volatile
+    if tokens_vary:
+        text = re.sub(r"[A-Za-z0-9]{8,}", "<DYN>", text)
+    if digits_vary:
+        text = re.sub(r"[0-9]+", "<DYN>", text)
+    return text
 
 
 class Scanner:
@@ -157,6 +183,7 @@ class Scanner:
             return findings
         stability = self._stability(baseline)
         baseline_text = baseline[0].text
+        volatile = _volatile_runs([response.text for response in baseline])
         self.log("  baseline: %s, stability %.3f" % (baseline[0].brief(), stability))
 
         plan, waf_name, _guess = self._plan_for(request, point, baseline)
@@ -177,7 +204,8 @@ class Scanner:
 
         # --- boolean blind
         if "B" in self.techniques:
-            finding = self._detect_boolean(request, point, dialect, plan, baseline_text)
+            finding = self._detect_boolean(request, point, dialect, plan, baseline_text,
+                                            volatile)
             if finding:
                 findings.append(finding)
                 if self.stop_on_first:
@@ -225,8 +253,11 @@ class Scanner:
             # so try several shapes and take the first that lands.
             confirm_matches: List[str] = []
             confirm_probe = probe
-            for suffix in ("))", ")", "''"):
-                candidate = point.value + suffix
+            candidates = [probe + suffix for suffix in
+                          (")", "))", "' AND '1'='1", " AND '1'='1", " AND 1=2")]
+            candidates += [point.value + suffix for suffix in
+                           ("))", ")", "''", "' AND '1'='1")]
+            for candidate in candidates:
                 if candidate == probe:
                     continue
                 confirm = self._send(base, point, candidate, plan, dialect, "error-confirm")
@@ -254,7 +285,8 @@ class Scanner:
 
     # ---------------------------------------------------------------- boolean
     def _trial(self, base: HttpRequest, point: InjectionPoint, dialect: Dialect, plan: Plan,
-               true_payload: str, false_payload: str) -> Optional[Dict]:
+               true_payload: str, false_payload: str,
+               volatile: Tuple[bool, bool] = (False, False)) -> Optional[Dict]:
         order = [("t", true_payload), ("f", false_payload), ("t", true_payload), ("f", false_payload)]
         responses: Dict[str, List[Response]] = {"t": [], "f": []}
         for kind, payload in order:
@@ -265,9 +297,11 @@ class Scanner:
 
         text_true = [response.text for response in true_responses]
         text_false = [response.text for response in false_responses]
-        intra_true = stats.similarity(text_true[0], text_true[1])
-        intra_false = stats.similarity(text_false[0], text_false[1])
-        cross = stats.similarity(text_true[0], text_false[0])
+        masked_true = [_mask_dynamic(text, volatile) for text in text_true]
+        masked_false = [_mask_dynamic(text, volatile) for text in text_false]
+        intra_true = stats.similarity(masked_true[0], masked_true[1])
+        intra_false = stats.similarity(masked_false[0], masked_false[1])
+        cross = stats.similarity(masked_true[0], masked_false[0])
 
         mutated_true = plan.apply(true_payload, dialect)
         mutated_false = plan.apply(false_payload, dialect)
@@ -280,11 +314,17 @@ class Scanner:
 
         if reflection_only:
             return None
-        if intra_true < 0.97 or intra_false < 0.97:
+        volatile_page = volatile != (False, False)
+        # on a page with counters/tokens the branch responses must be *identical*
+        # after masking; random filler never is, a real boolean branch is
+        intra_floor = 0.995 if volatile_page else 0.97
+        if intra_true < intra_floor or intra_false < intra_floor:
             return None
 
-        length_gap = abs(len(text_true[0]) - len(text_false[0])) / float(max(len(text_true[0]), 1))
-        separated = (cross <= 0.992) or (length_gap >= 0.02)
+        length_gap = abs(len(masked_true[0]) - len(masked_false[0])) / float(
+            max(len(masked_true[0]), 1))
+        cross_floor = 0.99 if volatile_page else 0.992
+        separated = (cross <= cross_floor) or (length_gap >= 0.02)
         if not separated:
             return None
         if text_true[0] == text_false[0]:
@@ -301,7 +341,8 @@ class Scanner:
         }
 
     def _detect_boolean(self, request: HttpRequest, point: InjectionPoint, dialect: Dialect,
-                        plan: Plan, baseline_text: str) -> Optional[Finding]:
+                        plan: Plan, baseline_text: str,
+                        volatile: Tuple[bool, bool] = (False, False)) -> Optional[Finding]:
         base = self._buster(request)
         pairs = dialect.boolean_pairs(point.value, self.level)
         if not pairs:
@@ -311,7 +352,8 @@ class Scanner:
 
         first: Optional[Tuple[Pair, Dict]] = None
         for pair in pairs[:6]:
-            evidence = self._trial(base, point, dialect, plan, pair.true_value, pair.false_value)
+            evidence = self._trial(base, point, dialect, plan, pair.true_value,
+                                   pair.false_value, volatile)
             if evidence:
                 first = (pair, evidence)
                 break
@@ -324,7 +366,8 @@ class Scanner:
         for other in pairs:
             if other.label.split("/")[0] == pair.label.split("/")[0]:
                 continue
-            check = self._trial(base, point, dialect, plan, other.true_value, other.false_value)
+            check = self._trial(base, point, dialect, plan, other.true_value,
+                                other.false_value, volatile)
             if check:
                 confirmation = (other, check)
                 break
@@ -429,6 +472,9 @@ class Scanner:
             for payload in dialect.union_payloads(point.value, columns, marker, self.level):
                 response = self._send(base, point, payload, plan, dialect, "union")
                 if response.status >= 400:
+                    continue
+                if payload in response.text or html_escape(payload) in response.text:
+                    # the page is echoing our input; a marker hit would prove nothing
                     continue
                 if marker in response.text:
                     self.log("  union confirmed with %d columns: %s" % (columns, payload))

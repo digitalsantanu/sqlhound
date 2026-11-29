@@ -1,0 +1,275 @@
+{
+  "tag": "final",
+  "config": {
+    "techniques": "BTEU",
+    "delay": 1.0,
+    "timeout": 8.0,
+    "baseline_samples": 3
+  },
+  "tp": 8,
+  "fp": 0,
+  "fn": 0,
+  "tn": 14,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "requests": 2760,
+  "seconds": 73.8,
+  "rows": [
+    {
+      "path": "/p/int",
+      "kind": "query",
+      "param": "id",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind",
+        "union"
+      ],
+      "requests": 185,
+      "seconds": 9.5
+    },
+    {
+      "path": "/p/int",
+      "kind": "query",
+      "param": "Submit",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 185,
+      "seconds": 9.5
+    },
+    {
+      "path": "/p/str",
+      "kind": "query",
+      "param": "name",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "error-based",
+        "union"
+      ],
+      "requests": 53,
+      "seconds": 0.35
+    },
+    {
+      "path": "/p/like",
+      "kind": "query",
+      "param": "q",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "error-based",
+        "union"
+      ],
+      "requests": 53,
+      "seconds": 0.29
+    },
+    {
+      "path": "/p/dynamic",
+      "kind": "query",
+      "param": "id",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind",
+        "union"
+      ],
+      "requests": 48,
+      "seconds": 8.33
+    },
+    {
+      "path": "/p/cookie",
+      "kind": "cookie",
+      "param": "sid",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind",
+        "union"
+      ],
+      "requests": 322,
+      "seconds": 10.86
+    },
+    {
+      "path": "/p/cookie",
+      "kind": "cookie",
+      "param": "theme",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 322,
+      "seconds": 10.86
+    },
+    {
+      "path": "/p/header",
+      "kind": "header",
+      "param": "X-Item",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind",
+        "union"
+      ],
+      "requests": 185,
+      "seconds": 9.44
+    },
+    {
+      "path": "/p/json",
+      "kind": "json",
+      "param": "id",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind",
+        "union"
+      ],
+      "requests": 48,
+      "seconds": 8.35
+    },
+    {
+      "path": "/p/graphql",
+      "kind": "json",
+      "param": "query",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 222,
+      "seconds": 9.67
+    },
+    {
+      "path": "/p/graphql",
+      "kind": "template",
+      "param": "template",
+      "vulnerable": true,
+      "detected": true,
+      "techniques": [
+        "boolean-blind",
+        "error-based",
+        "time-blind"
+      ],
+      "requests": 222,
+      "seconds": 9.67
+    },
+    {
+      "path": "/n/int",
+      "kind": "query",
+      "param": "id",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 137,
+      "seconds": 0.87
+    },
+    {
+      "path": "/n/like",
+      "kind": "query",
+      "param": "q",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 137,
+      "seconds": 1.06
+    },
+    {
+      "path": "/n/echo",
+      "kind": "query",
+      "param": "q",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 137,
+      "seconds": 1.29
+    },
+    {
+      "path": "/n/error",
+      "kind": "query",
+      "param": "id",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 137,
+      "seconds": 1.05
+    },
+    {
+      "path": "/n/dynamic",
+      "kind": "query",
+      "param": "page",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 137,
+      "seconds": 1.26
+    },
+    {
+      "path": "/n/noisy",
+      "kind": "query",
+      "param": "page",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 137,
+      "seconds": 1.03
+    },
+    {
+      "path": "/n/slow",
+      "kind": "query",
+      "param": "id",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 137,
+      "seconds": 4.46
+    },
+    {
+      "path": "/n/404",
+      "kind": "query",
+      "param": "x",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 274,
+      "seconds": 2.36
+    },
+    {
+      "path": "/n/json",
+      "kind": "json",
+      "param": "id",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 137,
+      "seconds": 1.05
+    },
+    {
+      "path": "/n/graphql",
+      "kind": "json",
+      "param": "query",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 274,
+      "seconds": 2.56
+    },
+    {
+      "path": "/n/graphql",
+      "kind": "template",
+      "param": "template",
+      "vulnerable": false,
+      "detected": false,
+      "techniques": [],
+      "requests": 274,
+      "seconds": 2.56
+    }
+  ]
+}

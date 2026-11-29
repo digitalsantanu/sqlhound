@@ -25,6 +25,9 @@ INJECTABLE_HEADERS = (
     "origin",
 )
 
+# headers whose value is a fixed protocol token, not application input
+HEADER_SKIP = ("x-requested-with", "x-csrf-token", "x-xsrf-token")
+
 _JSON_SAFE = (str, int, float)
 
 
@@ -212,10 +215,14 @@ def injection_points(request: HttpRequest) -> List[InjectionPoint]:
         for position, (name, value) in enumerate(_parse_cookies(cookie)):
             add(InjectionPoint("cookie", name, value, index=position))
 
-    for candidate in INJECTABLE_HEADERS:
-        value = header_get(request.headers, candidate)
-        if value:
-            add(InjectionPoint("header", candidate, value))
+    for candidate in list(request.headers):
+        lower = candidate.lower()
+        if lower in HEADER_SKIP:
+            continue
+        if lower in INJECTABLE_HEADERS or lower.startswith("x-"):
+            value = request.headers[candidate]
+            if value:
+                add(InjectionPoint("header", candidate, value))
 
     if SENTINEL in request.url or (request.body and SENTINEL in request.body):
         add(InjectionPoint("template", "template", SENTINEL, mode=request.template_mode))
