@@ -1,8 +1,9 @@
 name: release
 
+# Manual until a PyPI trusted publisher exists for this repository. A tag push
+# used to fail here with no publisher configured, which made the repo look red.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 jobs:
   build:

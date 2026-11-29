@@ -4,6 +4,10 @@
 
 <p align="center">
   <img alt="tests" src="https://img.shields.io/badge/tests-64%20passed-2ea44f">
+  <a href="https://github.com/digitalsantanu/sqlhound/actions/workflows/ci.yml"><img alt="ci"
+    src="https://github.com/digitalsantanu/sqlhound/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/digitalsantanu/sqlhound/releases/tag/v0.1.0"><img alt="release"
+    src="https://img.shields.io/badge/release-v0.1.0-f97316"></a>
   <img alt="python" src="https://img.shields.io/badge/python-3.9%2B-3776ab">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-22c55e">
   <img alt="meta mode" src="https://img.shields.io/badge/meta-sqlmap%20%2B%20ghauri-f97316">
